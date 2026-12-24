@@ -91,12 +91,12 @@
     <div class="row g-2 mt-1">
       <div class="col-sm-6">
         <label class="form-label small mb-1" for="cliente">Cliente {{ hayFaltante ? '' : '(opcional)' }}</label>
-        <input class="form-control" id="cliente" name="cliente" [(ngModel)]="cliente" [required]="hayFaltante" />
+        <input class="form-control" id="cliente" name="cliente" maxlength="100" [(ngModel)]="cliente" [required]="hayFaltante" />
       </div>
       @if (hayFaltante) {
         <div class="col-sm-6">
           <label class="form-label small mb-1" for="telefono">Teléfono</label>
-          <input class="form-control" id="telefono" name="telefono" type="tel" [(ngModel)]="telefono" required />
+          <input class="form-control" id="telefono" name="telefono" type="tel" maxlength="30" [(ngModel)]="telefono" required />
         </div>
       }
     </div>

@@ -239,7 +239,9 @@ export class VentasService {
       if (venta.encargueId) {
         await manager.update(Encargue, venta.encargueId, { estado: 'listo' });
       } else {
-        for (const detalle of venta.detalles) {
+        // En orden de variedad, como todo lo que toca stock: evita bloqueos cruzados.
+        const detalles = [...venta.detalles].sort((a, b) => a.variedadId - b.variedadId);
+        for (const detalle of detalles) {
           await manager.increment(Variedad, { id: detalle.variedadId }, 'stock', detalle.cantidad);
         }
       }

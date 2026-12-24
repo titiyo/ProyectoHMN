@@ -3,7 +3,6 @@ import {
   Body,
   Controller,
   Get,
-  Ip,
   Param,
   ParseIntPipe,
   Patch,
@@ -13,6 +12,7 @@ import {
 import { NuevoPedidoWeb, PedidosWebService } from './pedidos-web.service';
 import type { EstadoPedidoWeb } from './entities/pedido-web.entity';
 import { Public } from '../auth/public.decorator';
+import { IpCliente } from '../common/ip-cliente';
 import { validarBooleano, validarCampos, validarEntero } from '../common/validaciones';
 
 // Texto obligatorio con largo máximo (un formulario público no debe aceptar textos enormes).
@@ -34,7 +34,7 @@ export class PedidosWebController {
   // un robot que completa todo, sí. Si viene con algo, se finge éxito y no se guarda.
   @Public()
   @Post()
-  crear(@Body() body: NuevoPedidoWeb & { web?: string }, @Ip() ip: string) {
+  crear(@Body() body: NuevoPedidoWeb & { web?: string }, @IpCliente() ip: string) {
     validarCampos(body, ['cliente', 'telefono', 'dia', 'horario', 'detalles', 'web']);
     if (body.web) return { registrado: true };
     if (!Array.isArray(body.detalles) || body.detalles.length === 0 || body.detalles.length > 30) {

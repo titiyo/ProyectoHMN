@@ -10,11 +10,11 @@
     <div class="row g-2 mb-2">
       <div class="col-sm-4">
         <label class="form-label small mb-1" for="cli">Cliente</label>
-        <input class="form-control" id="cli" name="cliente" [(ngModel)]="nuevo.cliente" required />
+        <input class="form-control" id="cli" name="cliente" maxlength="100" [(ngModel)]="nuevo.cliente" required />
       </div>
       <div class="col-sm-4">
         <label class="form-label small mb-1" for="tel">Teléfono</label>
-        <input class="form-control" id="tel" name="telefono" type="tel" [(ngModel)]="nuevo.telefono" required />
+        <input class="form-control" id="tel" name="telefono" type="tel" maxlength="30" [(ngModel)]="nuevo.telefono" required />
       </div>
       <div class="col-sm-4">
         <label class="form-label small mb-1" for="ret">Retira (opcional)</label>

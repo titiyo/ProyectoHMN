@@ -21,8 +21,9 @@ import { PedidosWebModule } from './pedidos-web/pedidos-web.module';
     TypeOrmModule.forRoot({
       type: 'postgres',
       // Si hay DATABASE_URL (Neon en producción) se usa esa; si no, la base local de docker.
+      // rejectUnauthorized: comprueba que del otro lado esté de verdad Neon (su certificado).
       ...(process.env.DATABASE_URL
-        ? { url: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } }
+        ? { url: process.env.DATABASE_URL, ssl: { rejectUnauthorized: true } }
         : {
             host: process.env.DB_HOST ?? 'localhost',
             port: parseInt(process.env.DB_PORT ?? '5435', 10),

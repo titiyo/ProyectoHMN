@@ -8,6 +8,8 @@ import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { Request } from 'express';
 import { ES_PUBLICA } from './public.decorator';
+import { ConfigService } from '@nestjs/config';
+import { huellaClave } from './auth.service';
 
 // Guard GLOBAL (registrado en AuthModule con APP_GUARD): corre antes de CADA endpoint.
 // Así, todo lo nuevo que se agregue queda protegido por defecto; para abrir algo
@@ -17,6 +19,7 @@ export class AuthGuard implements CanActivate {
   constructor(
     private readonly jwtService: JwtService,
     private readonly reflector: Reflector,
+    private readonly config: ConfigService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -35,7 +38,11 @@ export class AuthGuard implements CanActivate {
     }
     try {
       // verifyAsync chequea la firma (que lo emitimos nosotros) y que no esté vencido.
-      await this.jwtService.verifyAsync(token);
+      const datos = await this.jwtService.verifyAsync<{ clave?: string }>(token);
+      // Token de antes de cambiar la contraseña: ya no sirve.
+      if (datos.clave !== huellaClave(this.config.get<string>('ADMIN_PASSWORD_HASH'))) {
+        throw new Error('clave vieja');
+      }
     } catch {
       throw new UnauthorizedException('La sesión venció. Iniciá sesión de nuevo.');
     }

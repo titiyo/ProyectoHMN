@@ -2,6 +2,7 @@ import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { Public } from './public.decorator';
 import { validarCampos, validarTexto } from '../common/validaciones';
+import { IpCliente } from '../common/ip-cliente';
 
 @Controller('auth')
 export class AuthController {
@@ -11,11 +12,12 @@ export class AuthController {
   @Public()
   @Post('login')
   @HttpCode(200) // un login no "crea" nada, así que 200 y no el 201 por defecto de POST
-  login(@Body() body: { usuario: string; password: string }) {
+  login(@Body() body: { usuario: string; password: string }, @IpCliente() ip: string) {
     validarCampos(body, ['usuario', 'password']);
     return this.authService.login(
       validarTexto(body.usuario, 'usuario'),
       validarTexto(body.password, 'password'),
+      ip,
     );
   }
 

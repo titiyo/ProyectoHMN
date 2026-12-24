@@ -207,7 +207,12 @@ export class EncarguesService {
         );
       }
       // Los renglones se leen aparte: FOR UPDATE no se puede combinar con un LEFT JOIN.
-      const detalles = await manager.findBy(DetalleEncargue, { encargueId: id });
+      // En orden de variedad: si dos cancelaciones devolvieran stock en distinto orden, cada
+      // una podría quedar esperando a la otra ("deadlock").
+      const detalles = await manager.find(DetalleEncargue, {
+        where: { encargueId: id },
+        order: { variedadId: 'ASC' },
+      });
 
       // Segunda red de seguridad: si por algún motivo ya no estaba, no se devuelve nada.
       const borrado = await manager.delete(Encargue, id); // renglones por CASCADE

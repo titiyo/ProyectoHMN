@@ -27,11 +27,21 @@ export function validarCampos(dto: unknown, permitidos: string[]) {
   }
 }
 
-export function validarTexto(valor: unknown, campo: string): string {
+export function validarTexto(valor: unknown, campo: string, max = 100): string {
   if (typeof valor !== 'string' || valor.trim() === '') {
     throw new BadRequestException(`${campo} debe ser un texto no vacío`);
   }
+  if (valor.trim().length > max) {
+    throw new BadRequestException(`${campo} no puede tener más de ${max} caracteres`);
+  }
   return valor.trim();
+}
+
+// Para los PATCH: un body vacío no cambia nada, y TypeORM tira error si se lo pasan.
+export function validarAlgunCambio(limpio: object) {
+  if (Object.keys(limpio).length === 0) {
+    throw new BadRequestException('No mandaste ningún cambio.');
+  }
 }
 
 // Texto que se puede borrar: null o "" (o solo espacios) = sin texto.

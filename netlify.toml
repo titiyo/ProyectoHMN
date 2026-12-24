@@ -4,6 +4,17 @@
   command = "npm run build"             # ng build (producción)
   publish = "dist/hermanas-web/browser" # relativo a "base"
 
+# Cabeceras de seguridad. La Content-Security-Policy es la lista de lugares desde donde la
+# página puede cargar cosas: si se suma un servicio nuevo (o la API pasa a otra dirección),
+# hay que agregarlo acá o el navegador lo bloquea.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://res.cloudinary.com; connect-src 'self' https://hermanas-api.onrender.com https://api.hermanasemprendedoras.dpdns.org; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    X-Frame-Options = "DENY"
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
 # Angular maneja las rutas en el navegador (/panel, /login...). Si alguien entra
 # directo a /panel/ventas, Netlify no tiene ese archivo: con esta regla devuelve
 # index.html y Angular muestra la página correcta (si no, daría 404).

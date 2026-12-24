@@ -14,6 +14,7 @@ import { CategoriasService } from './categorias.service';
 import { CreateCategoriaDto, PresentacionInicialDto } from './dto/create-categoria.dto';
 import { UpdateCategoriaDto } from './dto/update-categoria.dto';
 import {
+  validarAlgunCambio,
   validarBooleano,
   validarCampos,
   validarEntero,
@@ -91,7 +92,9 @@ export class CategoriasController {
     @Param('id', ParseIntPipe) id: number,
     @Body() dto: UpdateCategoriaDto,
   ) {
-    return this.categoriasService.update(id, this.limpiar(dto, false));
+    const limpio = this.limpiar(dto, false);
+    validarAlgunCambio(limpio);
+    return this.categoriasService.update(id, limpio);
   }
 
   @Delete(':id')

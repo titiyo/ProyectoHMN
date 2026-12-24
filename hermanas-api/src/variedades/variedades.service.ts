@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, EntityManager, FindOptionsWhere, ILike, Repository } from 'typeorm';
+import { DataSource, EntityManager, FindOptionsWhere, ILike, Not, Repository } from 'typeorm';
 import { Variedad } from './entities/variedad.entity';
 import { PrecioVariedad } from './entities/precio-variedad.entity';
 import { CreateVariedadDto, PrecioPropioDto } from './dto/create-variedad.dto';
@@ -83,6 +83,22 @@ export class VariedadesService {
     }
   }
 
+  // Un encargue se cobra al entregar con la presentación elegida, que es de la categoría
+  // de ese momento. Si la variedad se muda antes, ese encargue queda trabado.
+  private async verificarSinPendientes(variedadId: number) {
+    const encargues = await this.detallesEncargueRepository.count({
+      where: { variedadId, encargue: { estado: Not('entregado') } },
+    });
+    const pedidos = await this.dataSource.getRepository(DetallePedidoWeb).count({
+      where: { variedadId, pedido: { estado: 'nuevo' } },
+    });
+    if (encargues + pedidos > 0) {
+      throw new ConflictException(
+        'No se puede cambiar de categoría: tiene encargues sin entregar o pedidos web nuevos. Cerralos primero.',
+      );
+    }
+  }
+
   async create(dto: CreateVariedadDto) {
     await this.categoriasService.findOne(dto.categoriaId); // 404 si no existe
     await this.verificarNombreLibre(dto.nombre, dto.categoriaId);
@@ -128,6 +144,7 @@ export class VariedadesService {
     if (dto.nombre !== undefined || dto.categoriaId !== undefined) {
       await this.verificarNombreLibre(dto.nombre ?? variedad.nombre, categoriaId, id);
     }
+    if (cambiaCategoria) await this.verificarSinPendientes(id);
     const { precios, ...datos } = dto;
     await this.dataSource.transaction(async (manager) => {
       if (Object.keys(datos).length > 0) await manager.update(Variedad, id, datos);

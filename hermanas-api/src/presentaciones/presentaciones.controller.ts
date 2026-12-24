@@ -11,6 +11,7 @@ import {
 import { PresentacionesService } from './presentaciones.service';
 import type { DatosPresentacion } from './presentaciones.service';
 import {
+  validarAlgunCambio,
   validarCampos,
   validarEntero,
   validarPrecio,
@@ -49,7 +50,9 @@ export class PresentacionesController {
 
   @Patch(':id')
   update(@Param('id', ParseIntPipe) id: number, @Body() dto: DatosPresentacion) {
-    return this.service.update(id, this.limpiar(dto, false));
+    const limpio = this.limpiar(dto, false);
+    validarAlgunCambio(limpio);
+    return this.service.update(id, limpio);
   }
 
   @Delete(':id')

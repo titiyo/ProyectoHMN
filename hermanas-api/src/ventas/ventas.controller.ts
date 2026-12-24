@@ -51,7 +51,7 @@ export class VentasController {
       limpio.faltante = dto.faltante;
       // Puede terminar en encargue: hay que saber a quién avisarle.
       limpio.cliente = validarTexto(dto.cliente, 'cliente');
-      limpio.telefono = validarTexto(dto.telefono, 'telefono');
+      limpio.telefono = validarTexto(dto.telefono, 'telefono', 30);
     } else {
       if (dto.telefono !== undefined) {
         throw new BadRequestException('telefono solo se usa con faltante');

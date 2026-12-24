@@ -12,7 +12,7 @@ import {
 } from '@nestjs/common';
 import { EncarguesService, esEstado } from './encargues.service';
 import { CreateEncargueDto, UpdateEncargueDto } from './dto/create-encargue.dto';
-import { validarCampos, validarTexto } from '../common/validaciones';
+import { validarAlgunCambio, validarCampos, validarTexto } from '../common/validaciones';
 import { validarDetalles } from '../common/detalles';
 import { EstadoEncargue } from './entities/encargue.entity';
 
@@ -36,7 +36,7 @@ export class EncarguesController {
     validarCampos(dto, ['cliente', 'telefono', 'retiro', 'detalles']);
     return this.encarguesService.create({
       cliente: validarTexto(dto.cliente, 'cliente'),
-      telefono: validarTexto(dto.telefono, 'telefono'),
+      telefono: validarTexto(dto.telefono, 'telefono', 30),
       retiro: validarRetiro(dto.retiro),
       detalles: validarDetalles(dto.detalles),
     });
@@ -75,8 +75,9 @@ export class EncarguesController {
     if (dto.retiro !== undefined) limpio.retiro = validarRetiro(dto.retiro);
     if (dto.cliente !== undefined) limpio.cliente = validarTexto(dto.cliente, 'cliente');
     if (dto.telefono !== undefined) {
-      limpio.telefono = validarTexto(dto.telefono, 'telefono');
+      limpio.telefono = validarTexto(dto.telefono, 'telefono', 30);
     }
+    validarAlgunCambio(limpio);
     return this.encarguesService.update(id, limpio);
   }
 

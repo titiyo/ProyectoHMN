@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -10,6 +11,7 @@ import { Categoria } from './entities/categoria.entity';
 import { CreateCategoriaDto } from './dto/create-categoria.dto';
 import { UpdateCategoriaDto } from './dto/update-categoria.dto';
 import { MAX_INT, normalizar } from '../common/validaciones';
+import { slug, SLUGS_RESERVADOS } from '../common/slug';
 
 @Injectable()
 export class CategoriasService {
@@ -20,13 +22,20 @@ export class CategoriasService {
   ) {}
 
   // 409 si ya hay otra categoría con el mismo nombre (sin contar mayúsculas/espacios).
+  // Tampoco pueden compartir la dirección de la tienda ("Tartas" y "¡Tartas!" → /tartas).
   private async verificarNombreLibre(nombre: string, idActual?: number) {
+    const direccion = slug(nombre);
+    if (direccion === '' || SLUGS_RESERVADOS.includes(direccion)) {
+      throw new BadRequestException(`"${nombre}" no se puede usar como nombre de categoría.`);
+    }
     const todas = await this.categoriasRepository.find();
     const repetida = todas.find(
-      (c) => normalizar(c.nombre) === normalizar(nombre) && c.id !== idActual,
+      (c) =>
+        (normalizar(c.nombre) === normalizar(nombre) || slug(c.nombre) === direccion) &&
+        c.id !== idActual,
     );
     if (repetida) {
-      throw new ConflictException(`La categoría "${nombre}" ya existe.`);
+      throw new ConflictException(`La categoría "${repetida.nombre}" ya existe.`);
     }
   }
 

@@ -6,17 +6,17 @@ antes de pasar al siguiente. Todo en planes gratis.
 > La base de producción arranca vacía: el seed carga las categorías y variedades,
 > pero **sin precios ni stock**. Los datos de prueba de tu compu no se suben.
 
-## Estado (01/11/2026)
+## Estado (24/12/2026)
 
 | Parte    | Servicio | URL / dato | Estado |
 |----------|----------|------------|--------|
-| Base     | Neon (Postgres 16, AWS US East 1, con pooling) | — | ⚠️ Confirmar que se vació para la Etapa 8 (ver abajo). Si `/catalogo` en producción no muestra las 5 categorías nuevas, falta ese paso |
+| Base     | Neon (Postgres 16, AWS US East 1, con pooling) | — | ✅ Con las 5 categorías nuevas y precios cargados |
 | API      | Render (Blueprint `render.yaml`) | https://hermanas-api.onrender.com | ✅ `DATABASE_URL`, `ADMIN_PASSWORD_HASH`, `JWT_SECRET`, `FRONT_URL` cargados |
 | Front    | Netlify (proyecto `hermanasemprendedoras`) | https://hermanasemprendedoras.netlify.app | ✅ Tienda nueva con carrito (commit adf5c46). Falta mirarla publicada |
-| CORS     | Render → `FRONT_URL` | lista separada por comas (ver paso 6) | ⏳ Cambiar a los 3 dominios del front cuando el deploy esté **Live** |
+| CORS     | Render → `FRONT_URL` | lista separada por comas (ver paso 6) | ✅ Acepta el dominio nuevo |
 | Fotos    | Cloudinary → Render `CLOUDINARY_URL` | — | ⏳ Falta crear la cuenta y cargar la variable (ver "Fotos de las variedades") |
 | WhatsApp | `whatsapp` en `hermanas-web/src/environments/*.ts` | 5492494382000 | ⏳ Es el número de prueba; cambiar por el del local y hacer push |
-| Dominio  | DigitalPlat + Cloudflare | https://hermanasemprendedoras.dpdns.org (primario) | ⏳ Registrado, DNS en Cloudflare y Primary domain en Netlify; falta que propaguen los nameservers (paso 6) |
+| Dominio  | DigitalPlat + Cloudflare | https://hermanasemprendedoras.dpdns.org (primario) | ✅ Funciona con HTTPS; `www` redirige al primario |
 
 Los pasos 0 a 5 de abajo ya están hechos; quedan como referencia. Lo que cambia la base
 (tablas nuevas, columnas) se aplica solo al arrancar la API (`synchronize`); solo hubo que
@@ -137,7 +137,7 @@ Dominios del front:
 - https://www.hermanasemprendedoras.dpdns.org → redirige al primario
 - https://hermanasemprendedoras.netlify.app → Netlify lo redirige al primario cuando el dominio esté activo
 
-Pasos (1 a 4 ya hechos el 01/11; falta que propaguen los nameservers):
+Pasos (1 a 5 ya hechos):
 
 1. DigitalPlat (digitalplat.org) → registrar `hermanasemprendedoras.dpdns.org`.
 2. <https://dash.cloudflare.com> → **Add a domain** → plan **Free** → Cloudflare da **dos
@@ -177,4 +177,8 @@ Pasos (1 a 4 ya hechos el 01/11; falta que propaguen los nameservers):
 - **`synchronize: true`** crea/ajusta las tablas al arrancar. Antes de **renombrar o borrar**
   un campo de una entidad, pensalo: TypeORM puede borrar esa columna y sus datos en Neon.
 - **Cambiar la contraseña**: `npm run hash -- "nueva"` → Render → `ADMIN_PASSWORD_HASH` → Save.
+  Eso también **cierra todas las sesiones abiertas** (sirve si se pierde un celular).
+- **Servicios nuevos en el front** (otra API, mapas, estadísticas, otro lugar de fotos): hay que
+  sumarlos a `Content-Security-Policy` en `netlify.toml`, o el navegador los bloquea.
+- **Login bloqueado** ("Demasiados intentos"): se libera a los 15 minutos o reiniciando Render.
 - El subdominio de DigitalPlat es gratis y sirve para la web; no sirve para mail.

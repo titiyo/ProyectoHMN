@@ -12,14 +12,14 @@ services:
     volumes:
       - hermanas_datos:/var/lib/postgresql/data
     ports:
-      - '5435:5432'
+      - '127.0.0.1:5435:5432' # 127.0.0.1 = solo esta compu, no toda la red
 
   adminer:
     image: adminer
     container_name: hermanas-adminer
     restart: always
     ports:
-      - '8085:8080'
+      - '127.0.0.1:8085:8080'
 
 # Volumen de Docker (en Windows una carpeta montada da problemas de permisos).
 volumes:

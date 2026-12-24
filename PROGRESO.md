@@ -1,6 +1,6 @@
 # Progreso — ProyectoHMN (Hermanas Emprendedoras)
 
-Estado al **28/10/2026**. Este archivo resume TODO lo hecho para retomar sin el historial
+Estado al **24/12/2026**. Este archivo resume TODO lo hecho para retomar sin el historial
 de la conversación. El deploy está en [DEPLOY.md](DEPLOY.md).
 
 ## Qué es
@@ -48,8 +48,9 @@ con tienda pública y carrito que manda el pedido por WhatsApp.
 | 8 | Presentaciones (unidad/docena/entera/porción…), por encargue configurable, reservar o mandar a hacer, menú nuevo | 2365f63 |
 | — | Arreglos de la revisión: anular/cancelar atómicos (FOR UPDATE + filas borradas), filtro 409 por UNIQUE, seed en transacción, precio > 0 | f4da08a |
 | 9 | Tienda nueva + carrito por WhatsApp + Pedidos web + fotos (Cloudinary) + rediseño del panel | adf5c46 |
-| — | Configuración más compacta; PROGRESO.md; estado en DEPLOY.md | **sin commitear** (pedir permiso antes) |
-| — | Bugs de la prueba 28/10: (1) el carrito registraba productos viejos del navegador y la API rechazaba el pedido; (2) el encargue guarda `retiro` (día y horario); (3) no se puede borrar una variedad que está en un pedido web (antes lo vaciaba); (4) "Pasar a encargue" frena si el pedido quedó vacío o la variedad cambió de categoría | **sin commitear** |
+| — | Configuración más compacta; PROGRESO.md; estado en DEPLOY.md | 0f9138c |
+| — | Bugs de la prueba 28/10: (1) el carrito registraba productos viejos del navegador y la API rechazaba el pedido; (2) el encargue guarda `retiro` (día y horario); (3) no se puede borrar una variedad que está en un pedido web (antes lo vaciaba); (4) "Pasar a encargue" frena si el pedido quedó vacío o la variedad cambió de categoría | 0f9138c |
+| — | Revisión de seguridad 24/12: límite de intentos en el login, IP real del cliente, sesiones que se cierran al cambiar la contraseña, cabeceras de seguridad, certificado de Neon verificado, dependencias al día, errores claros en vez de 500 y primeras pruebas automáticas | (este commit) |
 
 ## Modelo de datos (resumen)
 
@@ -71,8 +72,14 @@ con tienda pública y carrito que manda el pedido por WhatsApp.
 - "listo" = todo preparado. Cancelar devuelve al stock: pendiente → las reservadas; listo → todo.
 - Entregar genera la venta con precios del momento, sin tocar stock.
 - Stock: todo con transacción y bloqueo de filas (`FOR UPDATE`, en orden de id).
-- Pedidos web: endpoint público con anti-spam (5 cada 10 min por IP, campo trampa `web`);
+- Pedidos web: endpoint público con anti-spam (5 cada 10 min por IP, campo trampa `web`; los rechazados no cuentan);
   nombres/precios siempre desde la base; "Pasar a encargue" con bloqueo (no duplica).
+- Variedad: no cambia de categoría si tiene encargues sin entregar o pedidos web nuevos.
+- Categoría: no puede llamarse "Panel" ni "Login", ni compartir dirección (slug) con otra.
+- Login: 10 intentos fallidos cada 15 min por IP. El token lleva una huella de la contraseña:
+  al cambiar `ADMIN_PASSWORD_HASH` se cierran todas las sesiones.
+- IP del cliente: `common/ip-cliente.ts` (en Render, el header `cf-connecting-ip` de Cloudflare).
+- Pruebas automáticas: `npm test` en `hermanas-api` (límites, IP, precios, slug).
 
 ## Tienda (hermanas-web/src/app/tienda)
 
@@ -85,16 +92,16 @@ con tienda pública y carrito que manda el pedido por WhatsApp.
 ## Pendiente / próximos pasos
 
 - [ ] Ver la tienda y el panel publicados después del deploy de adf5c46.
-- [ ] Confirmar que Neon se vació para la Etapa 8 (ver DEPLOY.md).
+- [x] Neon con el menú nuevo y precios en las 34 variedades (visto el 24/12 en `/catalogo`).
 - [ ] Cloudinary: crear cuenta y cargar `CLOUDINARY_URL` en Render (y en `.env` local) → subir fotos.
 - [ ] Cambiar el WhatsApp de prueba (5492494382000) por el del local.
-- [ ] Cargar precios y stock reales desde Configuración.
-- [ ] Dominio DigitalPlat + Cloudflare (DEPLOY.md, paso 6).
+- [ ] Revisar que los precios y el stock cargados sean los reales.
+- [x] Dominio hermanasemprendedoras.dpdns.org funcionando con HTTPS y CORS (visto el 24/12).
+- [ ] Tras publicar la revisión de seguridad: hacer un pedido de prueba y entrar al panel.
 - [ ] Bugs de la revisión dejados para después: #5 migraciones en vez de `synchronize`,
-      #7 cambiar de categoría una variedad con encargues pendientes, #11 tartas "Disponible"
+      #11 tartas "Disponible"
       con menos de una entera, #13 paginar el historial de ventas.
-- [ ] Menores (prueba 28/10): un pedido web rechazado igual cuenta para el límite de 5;
-      "Hoy" en el carrito ofrece horarios que ya pasaron.
+- [ ] Menor (prueba 28/10): "Hoy" en el carrito ofrece horarios que ya pasaron.
 - [ ] Más adelante: envíos a domicilio (el pedido web ya tiene campo `entrega`).
 
 ## Referencias

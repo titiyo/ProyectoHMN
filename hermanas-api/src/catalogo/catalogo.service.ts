@@ -3,18 +3,9 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Categoria } from '../categorias/entities/categoria.entity';
 import { esPorEncargue, precioEfectivo } from '../common/precios';
+import { slug } from '../common/slug';
 
 export type EstadoCatalogo = 'disponible' | 'agotado' | 'encargue';
-
-// "Milanesas de soja rellenas" → "milanesas-de-soja-rellenas" (para la dirección de la página).
-export function slug(texto: string) {
-  return texto
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '') // saca tildes
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '');
-}
 
 // Lo que ve el público. Es una "vista" armada a mano: se elige campo por campo qué sale,
 // así el stock exacto o las variedades ocultas nunca se filtran. Los ids sí salen:

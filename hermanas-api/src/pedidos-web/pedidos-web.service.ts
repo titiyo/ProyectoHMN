@@ -1,8 +1,6 @@
 import {
   BadRequestException,
   ConflictException,
-  HttpException,
-  HttpStatus,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -16,6 +14,7 @@ import { Encargue } from '../encargues/entities/encargue.entity';
 import { DetalleEncargue } from '../encargues/entities/detalle-encargue.entity';
 import { esPorEncargue, precioEfectivo } from '../common/precios';
 import { MAX_INT } from '../common/validaciones';
+import { Limitador } from '../common/limitador';
 
 export interface NuevoPedidoWeb {
   cliente: string;
@@ -26,14 +25,15 @@ export interface NuevoPedidoWeb {
 }
 
 const RECIBIR = 'recibirPedidosWeb';
-// Anti-spam simple: como mucho 5 pedidos cada 10 minutos desde la misma IP.
-const VENTANA_MS = 10 * 60 * 1000;
-const MAX_POR_VENTANA = 5;
 
 @Injectable()
 export class PedidosWebService {
-  // En memoria: alcanza para un solo servidor (Render gratis) y se limpia solo al reiniciar.
-  private intentos = new Map<string, number[]>();
+  // Anti-spam simple: como mucho 5 pedidos cada 10 minutos desde la misma IP.
+  private readonly limite = new Limitador(
+    5,
+    10 * 60 * 1000,
+    'Recibimos varios pedidos seguidos desde acá. Esperá unos minutos o escribinos directo por WhatsApp.',
+  );
 
   constructor(
     @InjectRepository(PedidoWeb) private readonly pedidosRepo: Repository<PedidoWeb>,
@@ -53,24 +53,10 @@ export class PedidosWebService {
     return { recibirPedidosWeb: valor };
   }
 
-  private controlarSpam(ip: string) {
-    const ahora = Date.now();
-    const recientes = (this.intentos.get(ip) ?? []).filter((t) => ahora - t < VENTANA_MS);
-    if (recientes.length >= MAX_POR_VENTANA) {
-      throw new HttpException(
-        'Recibimos varios pedidos seguidos desde acá. Esperá unos minutos o escribinos directo por WhatsApp.',
-        HttpStatus.TOO_MANY_REQUESTS,
-      );
-    }
-    recientes.push(ahora);
-    this.intentos.set(ip, recientes);
-  }
-
   // Lo llama el carrito público. Si el interruptor está apagado no guarda nada
   // (el cliente igual manda su WhatsApp); responde registrado: false.
   async crear(dto: NuevoPedidoWeb, ip: string) {
     if (!(await this.recibe())) return { registrado: false };
-    this.controlarSpam(ip);
 
     // Nombres y precios salen SIEMPRE de la base, nunca de lo que mande el navegador.
     const variedades = await this.dataSource.getRepository(Variedad).find({
@@ -98,6 +84,9 @@ export class PedidosWebService {
       };
     });
     const totalEstimado = renglones.reduce((t, r) => t + (r.precioUnitario ?? 0) * r.cantidad, 0);
+
+    // Recién acá: los pedidos rechazados arriba no le gastan intentos al cliente.
+    this.limite.intentar(ip);
 
     const id = await this.dataSource.transaction(async (manager) => {
       const pedido = await manager.save(PedidoWeb, {
