@@ -1,0 +1,102 @@
+@if (item(); as it) {
+  @let c = categoria()!;
+  <main class="interior">
+    <nav class="camino" aria-label="Dónde estás">
+      <a routerLink="/">Inicio</a><span aria-hidden="true">›</span><a [routerLink]="['/', c.slug]">{{ c.nombre }}</a>
+    </nav>
+
+    <div class="ficha">
+      <!-- track por id: al pasar a otro producto las imágenes arrancan de cero -->
+      @for (x of [it]; track x.id) {
+        <app-producto-imagenes class="imagenes" [item]="x" [categoria]="c" [miniaturas]="true" [destacado]="true" />
+      }
+
+      <div class="datos">
+        <h1>{{ it.nombre }}</h1>
+        <p class="categoria">{{ c.nombre }}{{ c.nota ? ' · ' + c.nota : '' }}</p>
+        @if (it.descripcion) { <p class="descripcion">{{ it.descripcion }}</p> }
+
+        <h2 id="como">Cómo lo querés</h2>
+        <div class="presentaciones" role="group" aria-labelledby="como">
+          @for (p of it.precios; track p.presentacionId; let i = $index) {
+            <button type="button" [class.activa]="i === elegida()" [attr.aria-pressed]="i === elegida()" (click)="elegida.set(i)">
+              <span class="nombre">{{ p.presentacion }}</span>
+              <span class="num">{{ p.precio === null ? 'Consultar' : pesos(p.precio) }}</span>
+              @if (cadaUna(p); as u) { <span class="num chico">{{ u }}</span> }
+            </button>
+          }
+        </div>
+
+        <div class="compra">
+          <div class="cantidad">
+            <button type="button" (click)="sumar(-1)" [disabled]="cantidad() !== null && cantidad()! <= 1" aria-label="Quitar uno">−</button>
+            <input type="number" inputmode="numeric" min="1" [max]="max" step="1" class="num" aria-label="Cantidad"
+                   [ngModel]="cantidad()" (ngModelChange)="cantidad.set($event)" (blur)="acomodar()" (focus)="campo.select()" #campo />
+            <button type="button" (click)="sumar(1)" [disabled]="(cantidad() ?? 0) >= max" aria-label="Agregar uno">+</button>
+          </div>
+          <button type="button" class="btn btn-terra btn-pill agregar" [disabled]="!cantidadOk()" (click)="agregar()">
+            Agregar{{ it.estado === 'agotado' ? ' (a preguntar)' : '' }}
+            @if (subtotal() !== null) { <span class="num">· {{ pesos(subtotal()!) }}</span> }
+          </button>
+        </div>
+        @if (cantidad() !== null && cantidad()! > max) {
+          <p class="aviso" role="status">Hasta {{ max }} por pedido desde acá. Para más, escribinos por WhatsApp.</p>
+        }
+
+        <p class="entrega">
+          @switch (it.estado) {
+            @case ('encargue') { Lo preparamos por encargue. }
+            @case ('agotado') { Hoy no nos queda: pedilo igual y te confirmamos por WhatsApp si llegamos a prepararlo. }
+            @default { Disponible hoy. }
+          }
+          Lo retirás en Pinto 1128, Tandil, el día que elijas al hacer el pedido.
+        </p>
+        <a class="btn btn-outline-primary btn-pill consulta" [href]="consulta()" target="_blank" rel="noopener">Preguntar por WhatsApp</a>
+      </div>
+    </div>
+
+    <div class="info">
+      <section>
+        <h2>Ingredientes</h2>
+        @if (principales().length > 0) {
+          <ul class="principales">
+            @for (i of principales(); track i.nombre) {
+              <li><svg viewBox="-25 -25 50 50" aria-hidden="true"><use [attr.href]="'#fmi-' + i.ficha" /></svg>{{ i.nombre }}</li>
+            }
+          </ul>
+        }
+        @if (it.ingredientes) {
+          <p class="texto">{{ it.ingredientes }}</p>
+          <p class="alergias">¿Tenés alguna alergia? <a [href]="consulta()" target="_blank" rel="noopener">Consultanos</a> antes de pedir.</p>
+        } @else {
+          <p class="alergias">
+            Son los principales, no la lista completa. Si tenés alguna alergia,
+            <a [href]="consulta()" target="_blank" rel="noopener">consultanos</a> antes de pedir.
+          </p>
+        }
+      </section>
+      @if (c.preparacion) {
+        <section><h2>Cómo prepararlo</h2><p class="texto">{{ c.preparacion }}</p></section>
+      }
+      @if (c.conservacion) {
+        <section><h2>Cómo guardarlo</h2><p class="texto">{{ c.conservacion }}</p></section>
+      }
+    </div>
+
+    @if (parecidos().length > 0) {
+      <section class="parecidos">
+        <h2 class="cursiva">También te puede gustar</h2>
+        <div class="grilla">
+          @for (p of parecidos(); track p.id) { <app-producto-card [item]="p" [categoria]="c" /> }
+        </div>
+      </section>
+    }
+  </main>
+} @else if (catalogo.cargando()) {
+  <p class="text-center text-muted py-5">Cargando…</p>
+} @else if (catalogo.error()) {
+  <div class="text-center py-5">
+    <p class="text-muted">{{ catalogo.error() }}</p>
+    <button type="button" class="btn btn-outline-primary btn-pill" (click)="catalogo.cargar(true)">Reintentar</button>
+  </div>
+}

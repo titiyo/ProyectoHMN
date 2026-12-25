@@ -30,6 +30,24 @@
       </div>
     </div>
 
+    <!-- Salen en la página de cada variedad de esta categoría -->
+    <details class="mt-1">
+      <summary class="small fw-bold">Cómo prepararlo y guardarlo{{ c.preparacion && c.conservacion ? '' : ' (falta completar)' }}</summary>
+      <div class="row g-2 mt-0">
+        <div class="col-md-6">
+          <label class="form-label small mb-1" [for]="'prep' + c.id">Cómo prepararlo</label>
+          <textarea class="form-control form-control-sm" rows="3" maxlength="600" [id]="'prep' + c.id" [(ngModel)]="bc.preparacion"
+                    placeholder="Horno, sartén, freidora de aire: temperatura y minutos de cada uno"></textarea>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label small mb-1" [for]="'cons' + c.id">Cómo guardarlo</label>
+          <textarea class="form-control form-control-sm" rows="3" maxlength="600" [id]="'cons' + c.id" [(ngModel)]="bc.conservacion"
+                    placeholder="Cuánto dura en heladera y en freezer"></textarea>
+        </div>
+      </div>
+      <p class="small text-muted mb-0">Vale para todas las variedades de la categoría. Se guarda con el botón Guardar de arriba. Vacío = no aparece en la tienda.</p>
+    </details>
+
     <!-- Presentaciones -->
     <h3 class="h6 text-uppercase mt-2 mb-1">Presentaciones</h3>
     <div class="table-responsive">
@@ -97,8 +115,32 @@
                     <button type="button" class="btn btn-sm btn-outline-danger" (click)="quitarFoto(v)" aria-label="Quitar la foto" title="Quitar la foto">×</button>
                   }
                 </div>
+                <!-- Qué imágenes se ven en la tienda y en qué orden (solo si hay más de una para elegir) -->
+                @let opciones = opcionesVista(v, c);
+                @if (opciones.length > 1) {
+                  <div class="vistas" role="group" [attr.aria-label]="'Imágenes de ' + v.nombre + ' en la tienda'">
+                    @for (o of opciones; track o.vista; let i = $index) {
+                      <span class="vista" [class.apagada]="!o.puesta">
+                        @if (o.puesta && i > 0) {
+                          <button type="button" (click)="adelantarVista(v, c, o.vista)" [disabled]="guardandoVistas() === v.id"
+                                  [attr.aria-label]="'Mostrar antes: ' + nombreVista[o.vista]" title="Mostrar antes">‹</button>
+                        }
+                        <label>
+                          <input type="checkbox" [checked]="o.puesta" (change)="alternarVista(v, c, o.vista)"
+                                 [disabled]="guardandoVistas() === v.id || (o.puesta && puestas(v, c).length === 1)" />
+                          {{ o.puesta ? i + 1 + '. ' : '' }}{{ nombreVista[o.vista] }}
+                        </label>
+                      </span>
+                    }
+                  </div>
+                }
               </td>
-              <td><input class="form-control form-control-sm" [(ngModel)]="bv.nombre" aria-label="Nombre" /></td>
+              <td>
+                <input class="form-control form-control-sm" [(ngModel)]="bv.nombre" aria-label="Nombre" />
+                <button type="button" class="btn btn-sm btn-link p-0 mt-1" (click)="alternarTextos(v)" [attr.aria-expanded]="editandoTextos() === v.id">
+                  Descripción e ingredientes{{ faltanTextos(v) ? ' (falta)' : '' }}
+                </button>
+              </td>
               <td>
                 <select class="form-select form-select-sm" [(ngModel)]="bv.categoriaId" aria-label="Categoría">
                   @for (cat of categorias(); track cat.id) { <option [ngValue]="cat.id">{{ cat.nombre }}</option> }
@@ -124,6 +166,27 @@
                 <button class="btn btn-sm btn-outline-danger ms-1" (click)="eliminarVariedad(v)" aria-label="Eliminar">×</button>
               </td>
             </tr>
+            @if (editandoTextos() === v.id) {
+              <tr>
+                <td [attr.colspan]="c.presentaciones.length + 6">
+                  <div class="textos">
+                    <div>
+                      <label class="form-label small mb-1" [for]="'desc' + v.id">Descripción de {{ v.nombre }}</label>
+                      <textarea class="form-control form-control-sm" rows="3" maxlength="600" [id]="'desc' + v.id" [(ngModel)]="bv.descripcion"
+                                placeholder="Contá en una o dos frases cómo es"></textarea>
+                    </div>
+                    <div>
+                      <label class="form-label small mb-1" [for]="'ing' + v.id">Lista completa de ingredientes</label>
+                      <textarea class="form-control form-control-sm" rows="3" maxlength="600" [id]="'ing' + v.id" [(ngModel)]="bv.ingredientes"
+                                placeholder="Todos, también los del rebozado o la masa: hay clientes con alergias"></textarea>
+                    </div>
+                    <div class="d-flex flex-column gap-1 justify-content-end">
+                      <button type="button" class="btn btn-sm btn-primary" (click)="guardarVariedad(v)">Guardar</button>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            }
           }
           @let nv = nuevaVar(c.id);
           <tr class="table-light">

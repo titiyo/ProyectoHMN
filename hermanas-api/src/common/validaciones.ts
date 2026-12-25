@@ -45,10 +45,10 @@ export function validarAlgunCambio(limpio: object) {
 }
 
 // Texto que se puede borrar: null o "" (o solo espacios) = sin texto.
-export function validarTextoOpcional(valor: unknown, campo: string): string | null {
+export function validarTextoOpcional(valor: unknown, campo: string, max = 200): string | null {
   if (valor === null) return null;
-  if (typeof valor !== 'string' || valor.length > 200) {
-    throw new BadRequestException(`${campo} debe ser un texto de hasta 200 caracteres o null`);
+  if (typeof valor !== 'string' || valor.length > max) {
+    throw new BadRequestException(`${campo} debe ser un texto de hasta ${max} caracteres o null`);
   }
   return valor.trim() === '' ? null : valor.trim();
 }

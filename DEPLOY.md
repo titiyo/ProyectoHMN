@@ -15,7 +15,7 @@ antes de pasar al siguiente. Todo en planes gratis.
 | Front    | Netlify (proyecto `hermanasemprendedoras`) | https://hermanasemprendedoras.netlify.app | ✅ Tienda nueva con carrito (commit adf5c46). Falta mirarla publicada |
 | CORS     | Render → `FRONT_URL` | lista separada por comas (ver paso 6) | ✅ Acepta el dominio nuevo |
 | Fotos    | Cloudinary → Render `CLOUDINARY_URL` | — | ⏳ Falta crear la cuenta y cargar la variable (ver "Fotos de las variedades") |
-| WhatsApp | `whatsapp` en `hermanas-web/src/environments/*.ts` | 5492494382000 | ⏳ Es el número de prueba; cambiar por el del local y hacer push |
+| WhatsApp | `whatsapp` en `hermanas-web/src/environments/*.ts` | 5492494603441 | ✅ Número del local. En desarrollo queda el de prueba |
 | Dominio  | DigitalPlat + Cloudflare | https://hermanasemprendedoras.dpdns.org (primario) | ✅ Funciona con HTTPS; `www` redirige al primario |
 
 Los pasos 0 a 5 de abajo ya están hechos; quedan como referencia. Lo que cambia la base
@@ -27,6 +27,8 @@ también: agregan `encargue.retiro` (puede quedar vacío) y cambian la regla de 
 ---
 
 ## Fotos de las variedades (Cloudinary)
+
+(La columna `variedad.vistas`, del carrusel, la agrega sola `synchronize` al arrancar la API: no borra nada.)
 
 Las fotos se suben desde el panel (Configuración → columna "Foto") y se guardan en
 Cloudinary, porque el disco gratis de Render se borra en cada deploy. Una sola vez:

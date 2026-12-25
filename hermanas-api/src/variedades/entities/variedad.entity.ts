@@ -9,6 +9,10 @@ import {
 import { Categoria } from '../../categorias/entities/categoria.entity';
 import { PrecioVariedad } from './precio-variedad.entity';
 
+// Las tres maneras de mostrar un producto en la tienda.
+export const VISTAS = ['foto', '3d', 'dibujo'] as const;
+export type Vista = (typeof VISTAS)[number];
+
 @Entity()
 export class Variedad {
   @PrimaryGeneratedColumn()
@@ -40,6 +44,19 @@ export class Variedad {
   // Dirección de la foto (Cloudinary o una de las iniciales en /fotos/ del front). null = sin foto.
   @Column({ type: 'varchar', nullable: true })
   foto!: string | null;
+
+  // Qué se ve en la tarjeta de la tienda y en qué orden, separado por comas: "foto,3d,dibujo".
+  // Lo que no está en la lista no se muestra. null = todo, en el orden normal.
+  @Column({ type: 'simple-array', nullable: true })
+  vistas!: Vista[] | null;
+
+  // Textos de la página del producto. null = sin cargar (la tienda no muestra esa parte, o en
+  // el caso de los ingredientes muestra solo los que se deducen del nombre).
+  @Column({ type: 'text', nullable: true })
+  descripcion!: string | null;
+
+  @Column({ type: 'text', nullable: true })
+  ingredientes!: string | null;
 
   // false = no aparece en el catálogo público.
   @Column({ default: true })

@@ -1,7 +1,7 @@
 import { Variedad } from '../variedades/entities/variedad.entity';
 import { Presentacion } from '../presentaciones/entities/presentacion.entity';
 import { esPorEncargue, precioEfectivo, precioObligatorio } from './precios';
-import { slug } from './slug';
+import { slug, slugsUnicos } from './slug';
 
 const docena = { id: 2, nombre: 'docena', precio: 9000 } as Presentacion;
 const sinPrecio = { id: 3, nombre: 'caja', precio: null } as Presentacion;
@@ -25,6 +25,11 @@ describe('precios', () => {
 });
 
 describe('slug', () => {
+  it('a dos productos que quedarían con la misma dirección les suma el id', () => {
+    const items = [{ id: 1, nombre: 'Pollo' }, { id: 2, nombre: '¡Pollo!' }, { id: 3, nombre: 'Verdura' }, { id: 4, nombre: '???' }];
+    expect(slugsUnicos(items)).toEqual(['pollo-1', 'pollo-2', 'verdura', 'producto-4']);
+  });
+
   it('saca tildes, espacios y símbolos', () => {
     expect(slug('¡Milanesas de Garbanzó!')).toBe('milanesas-de-garbanzo');
   });

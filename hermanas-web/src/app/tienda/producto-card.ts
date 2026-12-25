@@ -1,33 +1,24 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
-import { CategoriaCatalogo, ItemCatalogo, pesos } from '../services/catalogo.service';
+import { RouterLink } from '@angular/router';
+import { CategoriaCatalogo, enlaceProducto, ItemCatalogo, pesos } from '../services/catalogo.service';
 import { CarritoService } from '../services/carrito.service';
 import { AvisosService } from '../services/avisos.service';
+import { recetaDe, textoReceta } from './dibujos/recetas';
+import { ProductoImagenes } from './producto-imagenes';
 
-const TEXTO_ESTADO = { disponible: 'Disponible', agotado: 'A preguntar', encargue: 'Por encargue' };
-
-// Tarjeta de un producto: foto (o "Foto próximamente"), estado, precios, presentación y Agregar.
+// Tarjeta de un producto: imágenes, estado, precios, presentación y Agregar.
+// La imagen y el nombre llevan a su página.
 // Se usa en el carrusel de la portada y en la grilla de cada categoría.
 @Component({
   selector: 'app-producto-card',
+  imports: [RouterLink, ProductoImagenes],
   template: `
     @let it = item();
     <article class="tarjeta">
-      <div class="marco">
-        @if (it.foto) {
-          <img class="foto" [src]="it.foto" [alt]="'Relleno de ' + it.nombre" loading="lazy" />
-        } @else {
-          <div class="foto sin-foto">
-            <svg width="38" height="38" viewBox="0 0 100 100" aria-hidden="true">
-              <path d="M50 5C78 22 88 58 50 95 12 58 22 22 50 5Z" fill="none" stroke="currentColor" stroke-width="5" />
-              <path d="M50 14V86" stroke="currentColor" stroke-width="5" />
-            </svg>
-            <span>FOTO PRÓXIMAMENTE</span>
-          </div>
-        }
-        <span class="estado {{ it.estado }} etiqueta">{{ textoEstado[it.estado] }}</span>
-      </div>
+      <app-producto-imagenes [item]="it" [categoria]="categoria()" [destacado]="destacado()" [enlace]="enlace()" />
       <div class="cuerpo">
-        <h3>{{ it.nombre }}</h3>
+        <h3><a [routerLink]="enlace()">{{ it.nombre }}</a></h3>
+        @if (receta(); as r) { <p class="lleva">{{ textoReceta(r) }}</p> }
         <p class="precios num">{{ precios() }}</p>
         <div class="opciones" role="group" [attr.aria-label]="'Presentación de ' + it.nombre">
           @for (p of it.precios; track p.presentacionId; let i = $index) {
@@ -49,16 +40,11 @@ const TEXTO_ESTADO = { disponible: 'Disponible', agotado: 'A preguntar', encargu
       transition: transform .18s ease, box-shadow .18s ease;
     }
     .tarjeta:hover { transform: translateY(-3px); box-shadow: var(--sombra-alta); }
-    .marco { position: relative; }
-    .foto { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
-    .sin-foto {
-      background: var(--salvia-claro); color: var(--verde-oscuro);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-      font-size: .72rem; font-weight: 800; letter-spacing: .14em;
-    }
-    .etiqueta { position: absolute; top: 12px; left: 12px; }
     .cuerpo { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
     h3 { margin: 0; font-size: 1.05rem; line-height: 1.25; color: var(--tinta); font-weight: 800; }
+    h3 a { color: inherit; text-decoration: none; }
+    h3 a:hover { color: var(--verde-oscuro); text-decoration: underline; }
+    .lleva { margin: -4px 0 0; color: var(--texto-suave); font-size: .84rem; line-height: 1.35; }
     .precios { margin: 0; color: var(--texto-suave); font-size: .88rem; font-weight: 600; }
     .opciones { margin-top: auto; display: flex; gap: 6px; flex-wrap: wrap; }
   `,
@@ -70,7 +56,11 @@ export class ProductoCard {
   readonly item = input.required<ItemCatalogo>();
   readonly categoria = input.required<CategoriaCatalogo>();
 
-  protected textoEstado = TEXTO_ESTADO;
+  readonly destacado = input(false); // el primero de cada franja de la portada: animación llamativa
+
+  protected enlace = computed(() => enlaceProducto(this.categoria(), this.item()));
+  protected textoReceta = textoReceta;
+  protected receta = computed(() => recetaDe(this.categoria().nombre, this.categoria().nota, this.item().nombre));
   protected elegida = signal(0); // índice de la presentación elegida
 
   // "unidad $ 900 · docena $ 9.800" (o "Consultar precio" si no hay ninguno cargado).

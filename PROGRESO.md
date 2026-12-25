@@ -51,12 +51,15 @@ con tienda pública y carrito que manda el pedido por WhatsApp.
 | — | Configuración más compacta; PROGRESO.md; estado en DEPLOY.md | 0f9138c |
 | — | Bugs de la prueba 28/10: (1) el carrito registraba productos viejos del navegador y la API rechazaba el pedido; (2) el encargue guarda `retiro` (día y horario); (3) no se puede borrar una variedad que está en un pedido web (antes lo vaciaba); (4) "Pasar a encargue" frena si el pedido quedó vacío o la variedad cambió de categoría | 0f9138c |
 | — | Revisión de seguridad 24/12: límite de intentos en el login, IP real del cliente, sesiones que se cierran al cambiar la contraseña, cabeceras de seguridad, certificado de Neon verificado, dependencias al día, errores claros en vez de 500 y primeras pruebas automáticas | (este commit) |
+| — | Dibujos animados de los productos (en vez de "Foto próximamente") con columna de ingredientes; WhatsApp del local | (junto con la página de producto) |
+| — | Imágenes 3D con movimiento en 9 productos y carrusel por producto (foto real / 3D / dibujo) que ella ordena desde Configuración | (junto con la página de producto) |
+| — | Página de cada producto: imágenes, cantidad a elección, ingredientes, preparación y conservación; textos editables en Configuración | (este commit) |
 
 ## Modelo de datos (resumen)
 
 - `Categoria` (nombre, porEncargue, nota) 1─N `Presentacion` (nombre, unidades, precio?, orden).
 - `Variedad` (nombre, categoría, stock en la unidad más chica, porEncargue? = hereda si null,
-  visible, foto?) 1─N `PrecioVariedad` (precio propio por presentación).
+  visible, foto?, vistas?) 1─N `PrecioVariedad` (precio propio por presentación).
 - `Venta` / `DetalleVenta` (copia de presentación, unidades y precio; `encargueId` si salió de un encargue).
 - `Encargue` (cliente, teléfono, `retiro?` texto libre) / `DetalleEncargue` (cantidad en unidades, `cantidadPreparada` = reservadas del stock,
   copia de unidades por presentación).
@@ -85,8 +88,24 @@ con tienda pública y carrito que manda el pedido por WhatsApp.
 
 - `/` portada (logo, cómo funciona, franja por categoría con "Ver más", disponibles primero).
 - `/:slug` página de categoría (ej. `/tartas-integrales`), filtro "Disponibles hoy".
+- `/:slug/:producto` página de cada producto (ej. `/tartas-integrales/pollo`, `tienda/tienda-producto.*`): imágenes con
+  miniaturas, descripción, presentación, cantidad escrita a mano (1 a 100), ingredientes, cómo prepararlo y guardarlo, y
+  parecidos. La dirección sale del nombre (`slugsUnicos`): si se renombra, cambia. Sin textos cargados esas partes no
+  aparecen, salvo los ingredientes principales deducidos del nombre, con aviso de que no es la lista completa.
+- Los textos se cargan en Configuración: `Variedad.descripcion/ingredientes` y `Categoria.preparacion/conservacion`.
 - Carrito en `localStorage` (`hermanas_carrito`); pide nombre, día, horario (sábado solo mañana),
   teléfono opcional; abre `wa.me/<environment.whatsapp>` y registra el pedido en el panel.
+- Cada tarjeta es un **carrusel** con hasta tres imágenes: foto real, 3D y dibujo (`tienda/vistas.ts`). La vendedora
+  elige cuáles y en qué orden en Configuración, debajo de la foto; se guarda en `Variedad.vistas` (null = todas, en
+  ese orden). Si sube una foto y la tenía apagada, se prende sola y va primera.
+- **3D** (`tienda/producto-3d.ts`, archivos en `public/3d/`): 9 productos, con "Imagen ilustrativa". Se generan con
+  `node render3d/render.mjs <nombre>` (los pasos para sumar uno están arriba de ese archivo). Si se renombra la
+  variedad, pierde el 3D y vuelve al dibujo.
+- Sin foto cargada, la tarjeta muestra un **dibujo animado** (`tienda/dibujos/`): `ingredientes.ts` (un dibujo por
+  ingrediente), `formas.ts` (milanesa, roll, tarta, hamburguesa), `recetas.ts` (deduce los ingredientes del nombre).
+  Una variedad nueva sale dibujada si su nombre tiene palabras conocidas; si no, "Foto próximamente".
+  Para sumar un ingrediente: dibujo en `ingredientes.ts` + palabra en `recetas.ts`.
+  Portada: el primero de cada franja se arma solo (llamativa); el resto se abre al pasar el mouse o al centro en el celular.
 - Agotadas se pueden pedir como "a preguntar". Link "Acceso" al panel en el pie.
 
 ## Pendiente / próximos pasos
@@ -94,7 +113,7 @@ con tienda pública y carrito que manda el pedido por WhatsApp.
 - [ ] Ver la tienda y el panel publicados después del deploy de adf5c46.
 - [x] Neon con el menú nuevo y precios en las 34 variedades (visto el 24/12 en `/catalogo`).
 - [ ] Cloudinary: crear cuenta y cargar `CLOUDINARY_URL` en Render (y en `.env` local) → subir fotos.
-- [ ] Cambiar el WhatsApp de prueba (5492494382000) por el del local.
+- [x] WhatsApp del local (5492494603441) en la tienda publicada; el de prueba queda solo en `environment.development.ts`.
 - [ ] Revisar que los precios y el stock cargados sean los reales.
 - [x] Dominio hermanasemprendedoras.dpdns.org funcionando con HTTPS y CORS (visto el 24/12).
 - [ ] Tras publicar la revisión de seguridad: hacer un pedido de prueba y entrar al panel.
@@ -102,6 +121,7 @@ con tienda pública y carrito que manda el pedido por WhatsApp.
       #11 tartas "Disponible"
       con menos de una entera, #13 paginar el historial de ventas.
 - [ ] Menor (prueba 28/10): "Hoy" en el carrito ofrece horarios que ya pasaron.
+- [ ] Pedirle a la vendedora descripción, preparación, conservación y la lista completa de ingredientes (alergias): los dibujos solo muestran lo que dice el menú.
 - [ ] Más adelante: envíos a domicilio (el pedido web ya tiene campo `entrega`).
 
 ## Referencias

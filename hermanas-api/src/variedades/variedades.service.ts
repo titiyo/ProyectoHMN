@@ -172,9 +172,11 @@ export class VariedadesService {
   }
 
   async subirFoto(id: number, archivo: { buffer: Buffer; mimetype: string; size: number }) {
-    await this.findOne(id); // 404 antes de subir nada
+    const { vistas } = await this.findOne(id); // 404 antes de subir nada
     const foto = await subirFoto(archivo);
-    await this.variedadesRepository.update(id, { foto });
+    // Si la foto estaba apagada, al subir una nueva se prende y va primera: si no, no se vería.
+    const cambios = vistas && !vistas.includes('foto') ? { vistas: ['foto' as const, ...vistas] } : {};
+    await this.variedadesRepository.update(id, { foto, ...cambios });
     return this.findOne(id);
   }
 

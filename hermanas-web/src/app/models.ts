@@ -18,6 +18,8 @@ export interface Categoria {
   nombre: string;
   porEncargue: boolean;
   nota: string | null;
+  preparacion: string | null; // salen en la página de cada variedad
+  conservacion: string | null;
   presentaciones: Presentacion[]; // ordenadas de la más chica a la más grande
 }
 
@@ -28,6 +30,9 @@ export interface PrecioVariedad {
   precio: number;
 }
 
+// Las maneras de mostrar un producto en la tienda.
+export type Vista = 'foto' | '3d' | 'dibujo';
+
 export interface Variedad {
   id: number;
   nombre: string;
@@ -37,6 +42,9 @@ export interface Variedad {
   porEncargue: boolean | null; // null = hereda de la categoría
   stock: number; // en la unidad más chica
   foto: string | null; // dirección de la imagen (Cloudinary); null = sin foto
+  vistas: Vista[] | null; // qué se muestra en la tienda y en qué orden; null = todo
+  descripcion: string | null; // textos de su página en la tienda
+  ingredientes: string | null;
   visible: boolean;
 }
 

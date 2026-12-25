@@ -2,6 +2,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../environments/environment';
 import { mensajeDeError } from './avisos.service';
+import { Vista } from '../models';
 
 export type EstadoCatalogo = 'disponible' | 'agotado' | 'encargue';
 
@@ -14,8 +15,12 @@ export interface PrecioCatalogo {
 
 export interface ItemCatalogo {
   id: number;
+  slug?: string; // para la dirección: /tartas-integrales/pollo
   nombre: string;
+  descripcion?: string | null;
+  ingredientes?: string | null;
   foto: string | null;
+  vistas?: Vista[] | null; // qué mostrar y en qué orden (null = todo)
   estado: EstadoCatalogo;
   precios: PrecioCatalogo[];
 }
@@ -25,6 +30,8 @@ export interface CategoriaCatalogo {
   slug: string; // para la dirección: /milanesas-de-soja-rellenas
   nombre: string;
   nota: string | null; // aclaración editable desde Configuración
+  preparacion?: string | null;
+  conservacion?: string | null;
   variedades: ItemCatalogo[];
 }
 
@@ -61,6 +68,11 @@ export class CatalogoService {
     const peso: Record<EstadoCatalogo, number> = { disponible: 0, encargue: 1, agotado: 2 };
     return [...items].sort((a, b) => peso[a.estado] - peso[b.estado]);
   }
+}
+
+// Dirección de la página de un producto. Con el id también se encuentra, por si falta el slug.
+export function enlaceProducto(c: CategoriaCatalogo, it: ItemCatalogo) {
+  return ['/', c.slug, it.slug ?? String(it.id)];
 }
 
 // Precio en pesos para mostrar: "$ 9.800".

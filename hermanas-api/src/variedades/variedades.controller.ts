@@ -17,6 +17,7 @@ import { MAX_FOTO_BYTES } from '../common/cloudinary';
 import { VariedadesService, FiltrosVariedad } from './variedades.service';
 import { CreateVariedadDto } from './dto/create-variedad.dto';
 import { UpdateVariedadDto } from './dto/update-variedad.dto';
+import { VISTAS } from './entities/variedad.entity';
 import {
   MAX_INT,
   validarBooleano,
@@ -25,9 +26,13 @@ import {
   validarEntero,
   validarPrecio,
   validarTexto,
+  validarTextoOpcional,
 } from '../common/validaciones';
 
-const CAMPOS = ['nombre', 'categoriaId', 'porEncargue', 'stock', 'visible', 'precios'];
+const CAMPOS = [
+  'nombre', 'categoriaId', 'porEncargue', 'stock', 'visible', 'precios', 'vistas',
+  'descripcion', 'ingredientes',
+];
 
 @Controller('variedades')
 export class VariedadesController {
@@ -57,6 +62,28 @@ export class VariedadesController {
           precio: validarPrecio(p.precio, `precios[${i}].precio`),
         };
       });
+    }
+    // vistas: ["foto", "3d", "dibujo"] en el orden elegido, sin repetir y al menos una.
+    if (dto.vistas !== undefined) {
+      const v = dto.vistas;
+      if (
+        v !== null &&
+        (!Array.isArray(v) ||
+          v.length === 0 ||
+          new Set(v).size !== v.length ||
+          !v.every((x) => VISTAS.includes(x)))
+      ) {
+        throw new BadRequestException(
+          `vistas debe ser null o una lista sin repetir con: ${VISTAS.join(', ')}`,
+        );
+      }
+      limpio.vistas = v;
+    }
+    if (dto.descripcion !== undefined) {
+      limpio.descripcion = validarTextoOpcional(dto.descripcion, 'descripcion', 600);
+    }
+    if (dto.ingredientes !== undefined) {
+      limpio.ingredientes = validarTextoOpcional(dto.ingredientes, 'ingredientes', 600);
     }
     if (dto.stock !== undefined) {
       limpio.stock = validarEntero(dto.stock, 'stock');

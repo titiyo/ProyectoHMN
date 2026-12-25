@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Categoria } from '../categorias/entities/categoria.entity';
 import { esPorEncargue, precioEfectivo } from '../common/precios';
-import { slug } from '../common/slug';
+import { slug, slugsUnicos } from '../common/slug';
 
 export type EstadoCatalogo = 'disponible' | 'agotado' | 'encargue';
 
@@ -28,20 +28,28 @@ export class CatalogoService {
     });
 
     return categorias
-      .map((categoria) => ({
+      .map((categoria) => {
+        const visibles = categoria.variedades.filter((v) => v.visible);
+        return { categoria, visibles, slugs: slugsUnicos(visibles) };
+      })
+      .map(({ categoria, visibles, slugs }) => ({
         id: categoria.id,
         slug: slug(categoria.nombre),
         nombre: categoria.nombre,
         nota: categoria.nota,
-        variedades: categoria.variedades
-          .filter((v) => v.visible)
-          .map((v) => {
+        preparacion: categoria.preparacion,
+        conservacion: categoria.conservacion,
+        variedades: visibles.map((v, i) => {
             // esPorEncargue necesita la categoría colgada de la variedad.
             const variedad = { ...v, categoria };
             return {
               id: v.id,
+              slug: slugs[i],
               nombre: v.nombre,
+              descripcion: v.descripcion,
+              ingredientes: v.ingredientes,
               foto: v.foto,
+              vistas: v.vistas,
               // Precio efectivo de cada presentación; null = "consultar".
               precios: categoria.presentaciones.map((p) => ({
                 presentacionId: p.id,

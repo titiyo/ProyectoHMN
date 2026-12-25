@@ -23,7 +23,7 @@ import {
   validarTextoOpcional,
 } from '../common/validaciones';
 
-const CAMPOS = ['nombre', 'porEncargue', 'nota'];
+const CAMPOS = ['nombre', 'porEncargue', 'nota', 'preparacion', 'conservacion'];
 
 @Controller('categorias')
 export class CategoriasController {
@@ -42,6 +42,12 @@ export class CategoriasController {
     }
     if (dto.nota !== undefined) {
       limpio.nota = validarTextoOpcional(dto.nota, 'nota');
+    }
+    if (dto.preparacion !== undefined) {
+      limpio.preparacion = validarTextoOpcional(dto.preparacion, 'preparacion', 600);
+    }
+    if (dto.conservacion !== undefined) {
+      limpio.conservacion = validarTextoOpcional(dto.conservacion, 'conservacion', 600);
     }
     if (esAlta) {
       const lista: unknown = dto.presentaciones;

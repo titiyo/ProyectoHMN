@@ -3,18 +3,21 @@ import { FormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { StockService } from '../../services/stock.service';
 import { AvisosService } from '../../services/avisos.service';
-import { Categoria, Presentacion, Variedad } from '../../models';
+import { Categoria, Presentacion, Variedad, Vista } from '../../models';
+import { NOMBRE_VISTA, vistasDe, vistasPosibles } from '../../tienda/vistas';
 
 // "hereda" = usa lo de la categoría (porEncargue null en la base).
 type ModoVenta = 'hereda' | 'stock' | 'encargue';
 
-interface BorradorCategoria { nombre: string; porEncargue: boolean; nota: string }
+interface BorradorCategoria { nombre: string; porEncargue: boolean; nota: string; preparacion: string; conservacion: string }
 interface BorradorPresentacion { nombre: string; unidades: number; precio: number | null }
 interface BorradorVariedad {
   nombre: string;
   categoriaId: number;
   modo: ModoVenta;
   visible: boolean;
+  descripcion: string;
+  ingredientes: string;
   precios: Record<number, number | null>; // presentacionId → precio propio (null = el de la categoría)
 }
 
@@ -47,7 +50,13 @@ export class Configuracion {
   // ---- Borradores: ??= crea la copia la primera vez y después devuelve la misma ----
 
   borradorCat(c: Categoria) {
-    return (this.bCat[c.id] ??= { nombre: c.nombre, porEncargue: c.porEncargue, nota: c.nota ?? '' });
+    return (this.bCat[c.id] ??= {
+      nombre: c.nombre,
+      porEncargue: c.porEncargue,
+      nota: c.nota ?? '',
+      preparacion: c.preparacion ?? '',
+      conservacion: c.conservacion ?? '',
+    });
   }
 
   borradorPres(p: Presentacion) {
@@ -60,6 +69,8 @@ export class Configuracion {
       categoriaId: v.categoriaId,
       modo: v.porEncargue === null ? 'hereda' : v.porEncargue ? 'encargue' : 'stock',
       visible: v.visible,
+      descripcion: v.descripcion ?? '',
+      ingredientes: v.ingredientes ?? '',
       precios: Object.fromEntries(v.precios.map((p) => [p.presentacionId, p.precio])),
     });
   }
@@ -76,7 +87,13 @@ export class Configuracion {
 
   guardarCategoria(c: Categoria) {
     const b = this.borradorCat(c);
-    this.stock.editarCategoria(c.id, { nombre: b.nombre, porEncargue: b.porEncargue, nota: b.nota || null })
+    this.stock.editarCategoria(c.id, {
+        nombre: b.nombre,
+        porEncargue: b.porEncargue,
+        nota: b.nota || null,
+        preparacion: b.preparacion || null,
+        conservacion: b.conservacion || null,
+      })
       .subscribe(this.alTerminar(`Categoría "${b.nombre}" guardada.`, () => delete this.bCat[c.id]));
   }
 
@@ -128,6 +145,8 @@ export class Configuracion {
         categoriaId: b.categoriaId,
         porEncargue: b.modo === 'hereda' ? null : b.modo === 'encargue',
         visible: b.visible,
+        descripcion: b.descripcion || null,
+        ingredientes: b.ingredientes || null,
         // Si se muda de categoría, sus precios propios no aplican (el back los borra).
         // Si no, mando uno por presentación: vacío = null = usar el de la categoría.
         ...(cambiaCategoria
@@ -140,6 +159,17 @@ export class Configuracion {
             }),
       } as Partial<Variedad>)
       .subscribe(this.alTerminar(`"${b.nombre}" guardada.`, () => delete this.bVar[v.id]));
+  }
+
+  // Qué variedad tiene abierta la fila con los textos de su página.
+  protected editandoTextos = signal<number | null>(null);
+
+  protected alternarTextos(v: Variedad) {
+    this.editandoTextos.set(this.editandoTextos() === v.id ? null : v.id);
+  }
+
+  protected faltanTextos(v: Variedad) {
+    return !v.descripcion || !v.ingredientes;
   }
 
   // ---- Fotos ----
@@ -172,6 +202,48 @@ export class Configuracion {
   quitarFoto(v: Variedad) {
     if (!confirm(`¿Quitar la foto de "${v.nombre}"?`)) return;
     this.stock.quitarFoto(v.id).subscribe(this.alTerminar(`Se quitó la foto de "${v.nombre}".`));
+  }
+
+  // ---- Imágenes en la tienda (se guardan al tocarlas, como la foto) ----
+
+  protected nombreVista = NOMBRE_VISTA;
+  protected puestas = vistasDe;
+  protected guardandoVistas = signal<number | null>(null);
+
+  // Primero las que se muestran, en su orden; al final las apagadas.
+  protected opcionesVista(v: Variedad, c: Categoria) {
+    const puestas = vistasDe(v, c);
+    const apagadas = vistasPosibles(v, c).filter((x) => !puestas.includes(x));
+    return [
+      ...puestas.map((vista) => ({ vista, puesta: true })),
+      ...apagadas.map((vista) => ({ vista, puesta: false })),
+    ];
+  }
+
+  protected alternarVista(v: Variedad, c: Categoria, vista: Vista) {
+    const puestas = vistasDe(v, c);
+    this.guardarVistas(v, puestas.includes(vista) ? puestas.filter((x) => x !== vista) : [...puestas, vista]);
+  }
+
+  protected adelantarVista(v: Variedad, c: Categoria, vista: Vista) {
+    const orden = [...vistasDe(v, c)];
+    const i = orden.indexOf(vista);
+    [orden[i - 1], orden[i]] = [orden[i], orden[i - 1]];
+    this.guardarVistas(v, orden);
+  }
+
+  private guardarVistas(v: Variedad, vistas: Vista[]) {
+    this.guardandoVistas.set(v.id);
+    this.stock.editarVariedad(v.id, { vistas }).subscribe({
+      next: () => {
+        this.guardandoVistas.set(null);
+        this.avisos.exito(`"${v.nombre}" en la tienda: ${vistas.map((x) => NOMBRE_VISTA[x]).join(', ')}.`);
+      },
+      error: (err) => {
+        this.guardandoVistas.set(null);
+        this.avisos.error(err);
+      },
+    });
   }
 
   // Si ya tiene ventas o encargues la API responde 409 con el consejo de ocultarla.

@@ -3,12 +3,14 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { CatalogoService } from '../services/catalogo.service';
 import { CarritoService } from '../services/carrito.service';
 import { CarritoPanel } from './carrito-panel';
+import { DibujosBase } from './dibujos/producto-dibujo';
 
 // Marco de la tienda pública: encabezado con categorías y carrito, la página actual y el pie.
 @Component({
   selector: 'app-tienda-layout',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, CarritoPanel],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, CarritoPanel, DibujosBase],
   template: `
+    <app-dibujos-base aria-hidden="true" />
     <header class="barra">
       <div class="interior">
         <a routerLink="/" class="logo" aria-label="Hermanas Emprendedoras, inicio">
@@ -71,6 +73,8 @@ import { CarritoPanel } from './carrito-panel';
     @media (max-width: 760px) { .categorias { order: 3; flex-basis: 100%; justify-content: flex-start; overflow-x: auto; flex-wrap: nowrap; } }
 
     .pie { margin-top: auto; background: var(--verde-noche); color: #eef1e8; position: relative; overflow: hidden; padding-top: 30px; }
+    /* En el celular la página del producto tiene una barra fija abajo: que no tape el pie. */
+    @media (max-width: 760px) { :host:has(app-tienda-producto main) .pie { padding-bottom: 84px; } }
     .hoja { position: absolute; right: -50px; bottom: -70px; transform: rotate(-30deg); color: var(--verde-salvia); opacity: .25; }
     .grilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; padding-bottom: 20px; position: relative; }
     .grilla strong { display: block; margin-bottom: 4px; }

@@ -1,0 +1,27 @@
+<!doctype html><meta charset="utf-8"><title>Render 3D</title><body style="margin:0;background:#e3ebdd"><canvas id="c" style="width:100%;display:block"></canvas><script src="recetas.js"></script><script>const Q=new URLSearchParams(location.search),QUE=Q.get("que");
+let gl,pr,W,H,tex=[],fb=[],f=0,vista;
+const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
+const prog=fs=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,'#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}'));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p};
+async function iniciar(w,h){const c=document.getElementById('c');W=c.width=w;H=c.height=h;gl=gl||c.getContext('webgl2',{preserveDrawingBuffer:true,powerPreference:'high-performance'});gl.getExtension('EXT_color_buffer_float');
+ const t0=performance.now();if(!pr){pr=prog((await(await fetch('escena.glsl')).text()).replace('//DEFINES',RECETAS[QUE]));vista=prog(`#version 300 es
+precision highp float;uniform sampler2D t;uniform float e;out vec4 o;vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}vec3 L(ivec2 p){p=clamp(p,ivec2(0),textureSize(t,0)-1);vec4 v=texelFetch(t,p,0);return sqrt(aces(v.rgb/max(v.a,1.)*e));}
+vec3 B(ivec2 p){vec3 s=vec3(0);for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++)s+=L(p+ivec2(x,y));return s/9.;}
+void main(){ivec2 P=ivec2(gl_FragCoord.xy);vec3 b0=B(P),sm=vec3(0);float sw=0.;for(int y=-4;y<=4;y++)for(int x=-4;x<=4;x++){ivec2 q=P+ivec2(x,y);vec3 d=B(q)-b0;float w=exp(-float(x*x+y*y)/14.-dot(d,d)/.0011);sm+=L(q)*w;sw+=w;}vec3 c=sm/sw;c*=c;c=pow(c,vec3(1./2.2));float l=dot(c,vec3(.3,.6,.1));c=mix(vec3(l),c,1.12);c=mix(c,c*c*(3.-2.*c),.35)*vec3(1.02,1.,.965);o=vec4(c,1);}`)}
+ tex.forEach(t=>gl.deleteTexture(t));tex=[0,1].map(()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA32F,W,H);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);return t});
+ fb=tex.map(t=>{const b=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,b);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT);return b});f=0;
+ const i=gl.getExtension('WEBGL_debug_renderer_info');return{compila:Math.round(performance.now()-t0),gpu:i&&gl.getParameter(i.UNMASKED_RENDERER_WEBGL)}}
+const U=(p,n)=>gl.getUniformLocation(p,n);
+// de a mosaicos, para no trabar la placa de video
+async function muestras(n,open,ms=25000){const t0=performance.now(),T=128,px=new Uint8Array(4);let k=0;for(;k<n&&performance.now()-t0<ms;k++){const a=f%2,b=1-a;gl.useProgram(pr);gl.uniform2f(U(pr,'uRes'),W,H);gl.uniform1i(U(pr,'uFrame'),f);gl.uniform1f(U(pr,'uOpen'),open);gl.uniform1i(U(pr,'uPrev'),0);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex[a]);gl.bindFramebuffer(gl.FRAMEBUFFER,fb[b]);gl.viewport(0,0,W,H);gl.enable(gl.SCISSOR_TEST);
+ for(let y=0;y<H;y+=T)for(let x=0;x<W;x+=T){gl.scissor(x,y,T,T);gl.drawArrays(gl.TRIANGLES,0,3);gl.flush()}gl.disable(gl.SCISSOR_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,fb[b]);const q=new Float32Array(4);gl.readPixels(0,0,1,1,gl.RGBA,gl.FLOAT,q);f++;await new Promise(r=>setTimeout(r))}
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W,H);gl.useProgram(vista);gl.bindTexture(gl.TEXTURE_2D,tex[f%2]);gl.uniform1i(U(vista,'t'),0);gl.uniform1f(U(vista,'e'),window.EXP||.42);gl.drawArrays(gl.TRIANGLES,0,3);return{total:f,ms:Math.round(performance.now()-t0),error:gl.getError()}}
+async function guardar(n){const b=await new Promise(r=>document.getElementById('c').toBlob(r,n.endsWith('webp')?'image/webp':'image/png',.9));return(await fetch('/guardar/'+n,{method:'POST',body:b})).status}
+
+const avisar=t=>fetch('/log',{method:'POST',body:QUE+' '+t+'\n'});
+// suavizado: promedia vecinos parecidos, para sacar el grano sin borrar bordes
+onload=async()=>{try{const n=+Q.get('n'),N=+(Q.get('cuadros')||16),t0=Date.now();await iniciar(480,360);
+ const tira=document.createElement('canvas');tira.width=1920;tira.height=1440;const x=tira.getContext('2d');const sube=async(cv,nom,q)=>{const b=await new Promise(r=>cv.toBlob(r,'image/webp',q));await fetch('/guardar/'+nom,{method:'POST',body:b});await avisar(nom+' '+Math.round(b.size/1024)+'kB')};
+ await avisar('compilo '+(Date.now()-t0));await iniciar(800,600);await muestras(+Q.get('q'),1.0,900000);await sube(document.getElementById('c'),QUE+'.webp',.86);
+ if(N>1){for(let i=0;i<N;i++){await iniciar(480,360);await muestras(n,.12+.88*i/(N-1),900000);x.drawImage(document.getElementById('c'),(i%4)*480,Math.floor(i/4)*360)}await sube(tira,QUE+'-mov.webp',.8)}
+ await avisar('FIN '+Math.round((Date.now()-t0)/1000)+'s')}catch(e){await avisar('ERROR '+e.message.slice(0,900))}};
+</script>

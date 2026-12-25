@@ -9,6 +9,8 @@ export class CreateCategoriaDto {
   nombre!: string;
   porEncargue?: boolean;
   nota?: string | null;
+  preparacion?: string | null;
+  conservacion?: string | null;
   // Al menos una: una categoría sin presentaciones no se puede vender.
   presentaciones?: PresentacionInicialDto[];
 }

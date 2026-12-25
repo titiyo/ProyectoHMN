@@ -26,6 +26,7 @@ export interface DatosRetiro {
 }
 
 const CLAVE = 'hermanas_carrito';
+export const MAX_CANTIDAD = 100; // por producto y presentación
 
 @Injectable({ providedIn: 'root' })
 export class CarritoService {
@@ -66,13 +67,13 @@ export class CarritoService {
     });
   }
 
-  agregar(variedadId: number, presentacionId: number) {
+  agregar(variedadId: number, presentacionId: number, cantidad = 1) {
     this.guardadas.update((ls) => {
       const existe = ls.find((l) => l.variedadId === variedadId && l.presentacionId === presentacionId);
       if (existe) {
-        return ls.map((l) => (l === existe ? { ...l, cantidad: Math.min(l.cantidad + 1, 100) } : l));
+        return ls.map((l) => (l === existe ? { ...l, cantidad: Math.min(l.cantidad + cantidad, MAX_CANTIDAD) } : l));
       }
-      return [...ls, { variedadId, presentacionId, cantidad: 1 }];
+      return [...ls, { variedadId, presentacionId, cantidad: Math.min(cantidad, MAX_CANTIDAD) }];
     });
   }
 
@@ -81,7 +82,7 @@ export class CarritoService {
       ls
         .map((l) =>
           l.variedadId === linea.variedadId && l.presentacionId === linea.presentacionId
-            ? { ...l, cantidad: Math.min(l.cantidad + delta, 100) }
+            ? { ...l, cantidad: Math.min(l.cantidad + delta, MAX_CANTIDAD) }
             : l,
         )
         .filter((l) => l.cantidad > 0),
@@ -139,7 +140,7 @@ function leer(): LineaGuardada[] {
     return Array.isArray(datos)
       ? datos
           .filter((l) => l && l.variedadId && l.presentacionId && Number.isInteger(l.cantidad) && l.cantidad > 0)
-          .map((l) => ({ variedadId: l.variedadId, presentacionId: l.presentacionId, cantidad: Math.min(l.cantidad, 100) }))
+          .map((l) => ({ variedadId: l.variedadId, presentacionId: l.presentacionId, cantidad: Math.min(l.cantidad, MAX_CANTIDAD) }))
       : [];
   } catch {
     return [];

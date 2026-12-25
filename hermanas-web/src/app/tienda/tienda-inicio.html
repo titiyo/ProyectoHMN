@@ -50,7 +50,7 @@
         <!-- Carrusel: se desliza de costado (con el dedo en el celu, con la rueda/scroll en la compu) -->
         <div class="fila" role="list" [attr.aria-label]="s.categoria.nombre">
           @for (it of s.adelanto; track it.id) {
-            <app-producto-card role="listitem" [item]="it" [categoria]="s.categoria" />
+            <app-producto-card role="listitem" [item]="it" [categoria]="s.categoria" [destacado]="$first" />
           }
           @if (s.categoria.variedades.length > s.adelanto.length) {
             <a class="ver-mas" [routerLink]="'/' + s.categoria.slug">

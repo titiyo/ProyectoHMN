@@ -29,3 +29,20 @@ th {
 .btn-sm { padding: 0.15rem 0.55rem; }
 .form-label { margin-bottom: 0.15rem !important; }
 .sin-foto { font-size: 0.6rem; line-height: 1.1; text-align: center; }
+
+// Imágenes de la tienda: qué se muestra y en qué orden.
+.vistas { display: flex; gap: 4px; margin-top: 3px; }
+.vista {
+  display: inline-flex; align-items: center; border: 1px solid var(--salvia-claro); border-radius: 6px; font-size: .72rem; background: #fff;
+  label { display: inline-flex; align-items: center; gap: 3px; padding: 2px 6px 2px 4px; cursor: pointer; }
+  button { border: 0; background: var(--salvia-claro); color: var(--verde-oscuro); font-weight: 800; min-width: 28px; min-height: 28px; align-self: stretch; }
+  &.apagada { opacity: .65; }
+}
+
+// Descripción e ingredientes de una variedad. La tabla es más ancha que la pantalla: esta fila
+// ocupa solo lo visible (100cqw) y no se corre al desplazar la tabla de costado (sticky).
+.table-responsive { container-type: inline-size; }
+.textos {
+  position: sticky; left: 4px; width: calc(100cqw - 10px); display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; padding: 4px 2px 10px;
+}
+@media (max-width: 760px) { .textos { grid-template-columns: 1fr; } }

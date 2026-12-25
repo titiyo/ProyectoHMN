@@ -1,0 +1,79 @@
+.interior { max-width: 1240px; margin: 0 auto; padding: 16px 24px 48px; width: 100%; }
+.camino {
+  display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; margin-bottom: 8px; color: var(--texto-suave);
+  a { font-weight: 700; text-decoration: none; padding: 8px 0; }
+  a:hover { text-decoration: underline; }
+}
+
+// ---- Imágenes a la izquierda, compra a la derecha ----
+.ficha { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+.imagenes { border-radius: 22px; }
+h1 { margin: 0; font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.1; text-wrap: balance; }
+h2 { font-size: 1.1rem; margin: 0 0 10px; }
+.categoria { margin: 6px 0 0; color: var(--texto-suave); font-weight: 600; }
+.descripcion { margin: 14px 0 0; font-size: 1.05rem; line-height: 1.55; white-space: pre-line; max-width: 60ch; }
+#como { margin-top: 22px; }
+
+.presentaciones {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 10px;
+  button {
+    display: flex; flex-direction: column; align-items: flex-start; padding: 10px 14px; text-align: left;
+    border: 2px solid #cfc6b5; border-radius: 14px; background: var(--papel); color: var(--tinta); font-weight: 700;
+    &:hover { border-color: var(--verde-oscuro); }
+    &.activa { border-color: var(--verde-oscuro); background: var(--salvia-claro); }
+  }
+  .nombre::first-letter { text-transform: uppercase; }
+  .nombre { display: block; font-weight: 800; color: var(--verde-oscuro); }
+  .chico { font-size: .8rem; font-weight: 600; color: var(--texto-suave); }
+}
+
+.compra { display: flex; gap: 12px; margin-top: 16px; }
+.cantidad {
+  display: flex; align-items: center; border: 2px solid #cfc6b5; border-radius: 999px; background: var(--papel); flex: none;
+  button { width: 46px; height: 46px; border: 0; background: none; font-size: 1.4rem; line-height: 1; font-weight: 700; color: var(--verde-oscuro); border-radius: 999px; }
+  button:disabled { opacity: .35; }
+  input {
+    width: 3.4rem; height: 46px; border: 0; background: none; text-align: center; font-size: 1.1rem; font-weight: 800; color: var(--tinta);
+    appearance: textfield; -moz-appearance: textfield;
+    &::-webkit-inner-spin-button, &::-webkit-outer-spin-button { appearance: none; margin: 0; }
+  }
+  &:focus-within { border-color: var(--verde-oscuro); }
+  input:focus { outline: none; }
+}
+.agregar { flex: 1; min-height: 50px; font-size: 1.05rem; }
+.aviso { margin: 8px 0 0; color: #7a3f0e; font-weight: 700; }
+.entrega { margin: 16px 0 12px; color: var(--texto-suave); max-width: 56ch; }
+.consulta { display: inline-flex; align-items: center; }
+
+// ---- Ingredientes, preparación y conservación ----
+.info {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px 40px;
+  margin-top: 40px; padding-top: 28px; border-top: 1px solid var(--borde);
+}
+.principales {
+  list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 18px;
+  li { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+  svg { width: 42px; height: 42px; border-radius: 50%; background: #fffdf8; border: 1px solid #d5dccb; }
+}
+.texto { margin: 0 0 10px; line-height: 1.6; white-space: pre-line; max-width: 65ch; }
+.alergias { margin: 0; font-size: .92rem; color: var(--texto-suave); max-width: 60ch; }
+
+.parecidos {
+  margin-top: 48px;
+  h2 { font-size: clamp(2.4rem, 6vw, 3.2rem); line-height: 1; margin-bottom: 16px; }
+}
+.grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 22px; }
+
+@media (max-width: 760px) {
+  .interior { padding-inline: 16px; }
+  .ficha { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  // Cantidad y Agregar siempre a mano, abajo de la pantalla.
+  .compra {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 1010; margin: 0;
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--papel);
+    border-top: 1px solid var(--borde); box-shadow: 0 -6px 20px rgba(31, 29, 26, .08);
+  }
+  .cantidad button { width: 42px; }
+  .cantidad input { width: 2.7rem; }
+  .agregar { padding-inline: .8rem; }
+}
