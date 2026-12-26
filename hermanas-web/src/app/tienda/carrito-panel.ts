@@ -2,29 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CarritoService, LineaCarrito } from '../services/carrito.service';
 import { pesos } from '../services/catalogo.service';
-
-const DIAS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
-
-interface DiaRetiro {
-  valor: string; // "sáb 1/11"
-  texto: string; // "Hoy, sáb 1/11"
-  sabado: boolean;
-}
-
-// Próximos 6 días que abre el local (lunes a sábado).
-function diasDeRetiro(): DiaRetiro[] {
-  const lista: DiaRetiro[] = [];
-  const d = new Date();
-  const hoy = d.toDateString();
-  while (lista.length < 6) {
-    if (d.getDay() !== 0) {
-      const valor = `${DIAS[d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`;
-      lista.push({ valor, texto: (d.toDateString() === hoy ? 'Hoy, ' : '') + valor, sabado: d.getDay() === 6 });
-    }
-    d.setDate(d.getDate() + 1);
-  }
-  return lista;
-}
+import { diasDeRetiro } from './retiro';
 
 // Panel lateral del carrito: renglones, total, datos de retiro y botón de WhatsApp.
 @Component({
@@ -37,7 +15,12 @@ export class CarritoPanel {
   protected carrito = inject(CarritoService);
   protected pesos = pesos;
 
-  protected dias = diasDeRetiro();
+  // Se recalcula cada vez que se abre el carrito: si la página quedó abierta desde ayer,
+  // "Hoy" y los horarios que quedan son los de ahora.
+  protected dias = computed(() => {
+    this.carrito.abierto();
+    return diasDeRetiro(new Date());
+  });
   protected nombre = signal('');
   protected dia = signal('');
   protected horario = signal('');
@@ -45,12 +28,8 @@ export class CarritoPanel {
   protected web = ''; // campo trampa: invisible para personas
   protected enviado = signal(false);
 
-  // El sábado el local abre solo a la mañana.
-  protected horarios = computed(() =>
-    this.dias.find((d) => d.valor === this.dia())?.sabado
-      ? ['10:00 a 11:30', '11:30 a 13:00']
-      : ['9:30 a 11:30', '11:30 a 13:30', '17:30 a 19:00', '19:00 a 20:30'],
-  );
+  // Depende del día: el sábado abre solo a la mañana, y hoy no se ofrece lo que ya pasó.
+  protected horarios = computed(() => this.dias().find((d) => d.valor === this.dia())?.horarios ?? []);
 
   private datos = computed(() => ({
     nombre: this.nombre(),
@@ -62,7 +41,7 @@ export class CarritoPanel {
   protected mensaje = computed(() => this.carrito.mensaje(this.datos()));
   protected enlace = computed(() => this.carrito.enlaceWhatsapp(this.mensaje()));
   protected listo = computed(
-    () => this.carrito.cantidad() > 0 && this.nombre().trim() !== '' && this.dia() !== '' && this.horario() !== '',
+    () => this.carrito.cantidad() > 0 && this.nombre().trim() !== '' && this.horarios().includes(this.horario()),
   );
 
   cambiarDia(valor: string) {

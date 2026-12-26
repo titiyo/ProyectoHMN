@@ -5,7 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { environment } from '../../environments/environment';
 import { AvisosService } from '../services/avisos.service';
 import { CarritoService, MAX_CANTIDAD } from '../services/carrito.service';
-import { CatalogoService, PrecioCatalogo, pesos } from '../services/catalogo.service';
+import { cadaUna, CatalogoService, pesos } from '../services/catalogo.service';
 import { recetaDe } from './dibujos/recetas';
 import { ProductoCard } from './producto-card';
 import { ProductoImagenes } from './producto-imagenes';
@@ -32,6 +32,7 @@ export class TiendaProducto {
 
   protected max = MAX_CANTIDAD;
   protected pesos = pesos;
+  protected cadaUna = cadaUna;
 
   protected categoria = computed(() => this.catalogo.categorias().find((c) => c.slug === this.slug()));
   protected item = computed(() =>
@@ -77,13 +78,6 @@ export class TiendaProducto {
       // Un producto que ya no está (se ocultó o cambió de nombre) → a su categoría o a la portada.
       else if (this.catalogo.categorias().length > 0) this.router.navigate(['/', ...(c ? [c.slug] : [])], { replaceUrl: true });
     });
-  }
-
-  // "$ 817 por unidad" (o "por porción") cuando trae varias: para comparar docena contra unidad.
-  protected cadaUna(p: PrecioCatalogo) {
-    if (p.precio === null || p.unidades <= 1) return null;
-    const suelta = this.item()?.precios.find((x) => x.unidades === 1)?.presentacion ?? 'unidad';
-    return `${pesos(Math.round(p.precio / p.unidades))} por ${suelta}`;
   }
 
   protected sumar(delta: number) {

@@ -51,7 +51,7 @@
               <p class="nota">Algunos productos todavía no tienen precio cargado: te lo pasamos por WhatsApp.</p>
             }
 
-            <h3 class="h6 mt-3 mb-0">Retiro en Pinto 1128</h3>
+            <h3 class="h6 fw-bold mt-3 mb-0">Retiro en Pinto 1128</h3>
             <label class="campo-label">Tu nombre
               <input class="form-control" name="nombre" autocomplete="name" placeholder="Ej. Ana" maxlength="60"
                      [ngModel]="nombre()" (ngModelChange)="nombre.set($event)" />
@@ -60,17 +60,17 @@
               <label class="campo-label col-6">Día
                 <select class="form-select" name="dia" [ngModel]="dia()" (ngModelChange)="cambiarDia($event)">
                   <option value="">Elegir…</option>
-                  @for (d of dias; track d.valor) { <option [value]="d.valor">{{ d.texto }}</option> }
+                  @for (d of dias(); track d.valor) { <option [value]="d.valor">{{ d.texto }}</option> }
                 </select>
               </label>
               <label class="campo-label col-6">Horario
-                <select class="form-select" name="horario" [ngModel]="horario()" (ngModelChange)="horario.set($event)">
+                <select class="form-select" name="horario" [disabled]="horarios().length === 0" [ngModel]="horario()" (ngModelChange)="horario.set($event)">
                   <option value="">Elegir…</option>
                   @for (h of horarios(); track h) { <option [value]="h">{{ h }}</option> }
                 </select>
               </label>
             </div>
-            <label class="campo-label">Teléfono <span class="opcional">(opcional)</span>
+            <label class="campo-label"><span>Teléfono <span class="opcional">(opcional)</span></span>
               <input class="form-control" type="tel" name="telefono" autocomplete="tel" placeholder="Ej. 249 4123456" maxlength="30"
                      [ngModel]="telefono()" (ngModelChange)="telefono.set($event)" />
             </label>

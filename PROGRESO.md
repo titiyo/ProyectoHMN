@@ -106,7 +106,11 @@ con tienda pública y carrito que manda el pedido por WhatsApp.
   ingrediente), `formas.ts` (milanesa, roll, tarta, hamburguesa), `recetas.ts` (deduce los ingredientes del nombre).
   Una variedad nueva sale dibujada si su nombre tiene palabras conocidas; si no, "Foto próximamente".
   Para sumar un ingrediente: dibujo en `ingredientes.ts` + palabra en `recetas.ts`.
-  Portada: el primero de cada franja se arma solo (llamativa); el resto se abre al pasar el mouse o al centro en el celular.
+  Portada: el primero de cada franja se arma solo (llamativa); el resto se abre al aparecer y queda abierto (cerrados son todos iguales).
+- Retiro (`tienda/retiro.ts`, con pruebas en `retiro.spec.ts`): no ofrece horarios pasados, domingos, 25/12 ni 1/1.
+  Los demás feriados NO se descuentan: para cerrar otro día, sumarlo a `CERRADO`.
+- Franjas de la portada: `tienda/carrusel.ts` (flechas en la compu, dedo en el celular).
+- Vista previa al compartir el link: etiquetas `og:` en `index.html` + `public/compartir.jpg` (la misma para toda la tienda).
 - Agotadas se pueden pedir como "a preguntar". Link "Acceso" al panel en el pie.
 
 ## Costos (panel/costos)
@@ -134,7 +138,7 @@ con tienda pública y carrito que manda el pedido por WhatsApp.
 - [ ] Bugs de la revisión dejados para después: #5 migraciones en vez de `synchronize`,
       #11 tartas "Disponible"
       con menos de una entera, #13 paginar el historial de ventas.
-- [ ] Menor (prueba 28/10): "Hoy" en el carrito ofrece horarios que ya pasaron.
+- [ ] Preguntarle a ella: "Pollo" está dentro de "Rolls integrales vegetarianos" (cambiar el nombre desde Configuración), y si abre los feriados.
 - [ ] Pedirle a la vendedora descripción, preparación, conservación y la lista completa de ingredientes (alergias): los dibujos solo muestran lo que dice el menú.
 - [ ] Más adelante: envíos a domicilio (el pedido web ya tiene campo `entrega`).
 

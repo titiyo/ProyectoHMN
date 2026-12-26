@@ -1,6 +1,6 @@
 import { Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CategoriaCatalogo, enlaceProducto, ItemCatalogo, pesos } from '../services/catalogo.service';
+import { cadaUna, CategoriaCatalogo, enlaceProducto, ItemCatalogo, pesos } from '../services/catalogo.service';
 import { CarritoService } from '../services/carrito.service';
 import { AvisosService } from '../services/avisos.service';
 import { recetaDe, textoReceta } from './dibujos/recetas';
@@ -19,21 +19,28 @@ import { ProductoImagenes } from './producto-imagenes';
       <div class="cuerpo">
         <h3><a [routerLink]="enlace()">{{ it.nombre }}</a></h3>
         @if (receta(); as r) { <p class="lleva">{{ textoReceta(r) }}</p> }
-        <p class="precios num">{{ precios() }}</p>
         <div class="opciones" role="group" [attr.aria-label]="'Presentación de ' + it.nombre">
           @for (p of it.precios; track p.presentacionId; let i = $index) {
             <button type="button" class="chip" [class.activo]="i === elegida()" [attr.aria-pressed]="i === elegida()"
                     (click)="elegida.set(i)">{{ p.presentacion }}</button>
           }
         </div>
+        <!-- El precio de la presentación elegida -->
+        <p class="precio num">
+          @if (precio(); as p) {
+            @if (p.precio === null) { <strong class="consultar">Consultar precio</strong> }
+            @else { <strong>{{ pesos(p.precio) }}</strong> }
+            @if (cadaUna(p, it); as u) { <span>{{ u }}</span> }
+          }
+        </p>
         <button type="button" class="btn btn-terra btn-pill w-100" (click)="agregar()">
-          {{ it.estado === 'agotado' ? 'Agregar (a preguntar)' : 'Agregar' }}
+          Agregar
         </button>
       </div>
     </article>
   `,
   styles: `
-    :host { display: block; height: 100%; }
+    :host { display: block; height: 100%; container: tarjeta / inline-size; }
     .tarjeta {
       background: var(--papel); border-radius: 18px; overflow: hidden; height: 100%;
       display: flex; flex-direction: column; box-shadow: var(--sombra);
@@ -45,8 +52,22 @@ import { ProductoImagenes } from './producto-imagenes';
     h3 a { color: inherit; text-decoration: none; }
     h3 a:hover { color: var(--verde-oscuro); text-decoration: underline; }
     .lleva { margin: -4px 0 0; color: var(--texto-suave); font-size: .84rem; line-height: 1.35; }
-    .precios { margin: 0; color: var(--texto-suave); font-size: .88rem; font-weight: 600; }
     .opciones { margin-top: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+    .precio {
+      margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; min-height: 2.1rem;
+      strong { font-size: 1.45rem; font-weight: 800; color: var(--verde-oscuro); }
+      .consultar { font-size: 1.05rem; }
+      span { font-size: .8rem; font-weight: 600; color: var(--texto-suave); }
+    }
+    /* Tarjeta angosta (dos por fila en el celular). Mira el ancho de la tarjeta, no el de la pantalla. */
+    @container tarjeta (max-width: 215px) {
+      .cuerpo { padding: 10px 10px 12px; gap: 6px; }
+      h3 { font-size: .98rem; }
+      .lleva { font-size: .78rem; }
+      .chip { padding: .3rem .6rem; font-size: .8rem; }
+      .precio strong { font-size: 1.25rem; }
+      .precio { flex-direction: column; min-height: 2.7rem; justify-content: flex-end; }
+    }
   `,
 })
 export class ProductoCard {
@@ -63,12 +84,9 @@ export class ProductoCard {
   protected receta = computed(() => recetaDe(this.categoria().nombre, this.categoria().nota, this.item().nombre));
   protected elegida = signal(0); // índice de la presentación elegida
 
-  // "unidad $ 900 · docena $ 9.800" (o "Consultar precio" si no hay ninguno cargado).
-  protected precios = computed(() => {
-    const conPrecio = this.item().precios.filter((p) => p.precio !== null);
-    if (conPrecio.length === 0) return 'Consultar precio';
-    return conPrecio.map((p) => `${p.presentacion} ${pesos(p.precio!)}`).join(' · ');
-  });
+  protected precio = computed(() => this.item().precios[this.elegida()]);
+  protected pesos = pesos;
+  protected cadaUna = cadaUna;
 
   agregar() {
     const p = this.item().precios[this.elegida()];

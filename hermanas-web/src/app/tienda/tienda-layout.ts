@@ -19,11 +19,11 @@ import { DibujosBase } from './dibujos/producto-dibujo';
         </a>
         <nav class="categorias" aria-label="Categorías">
           @for (c of catalogo.categorias(); track c.id) {
-            <a [routerLink]="'/' + c.slug" routerLinkActive="activa">{{ corto(c.nombre) }}</a>
+            <a #a [routerLink]="'/' + c.slug" routerLinkActive="activa" (isActiveChange)="$event && mostrar(a)">{{ corto(c.nombre) }}</a>
           }
         </nav>
         <button type="button" class="btn btn-primary btn-pill carrito" (click)="carrito.abierto.set(true)"
-                [attr.aria-label]="'Abrir el carrito, ' + carrito.cantidad() + ' productos'">
+                [attr.aria-label]="'Abrir el carrito, ' + carrito.cantidad() + (carrito.cantidad() === 1 ? ' producto' : ' productos')">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6h15l-1.5 9h-12z"/><path d="M6 6 5 3H2"/><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>
           <span class="d-none d-sm-inline">Carrito</span>
           <span class="contador num">{{ carrito.cantidad() }}</span>
@@ -70,7 +70,19 @@ import { DibujosBase } from './dibujos/producto-dibujo';
       background: var(--crema); color: var(--verde-oscuro); border-radius: 999px; min-width: 24px; height: 24px;
       display: inline-flex; align-items: center; justify-content: center; font-size: .8rem; padding: 0 7px;
     }
-    @media (max-width: 760px) { .categorias { order: 3; flex-basis: 100%; justify-content: flex-start; overflow-x: auto; flex-wrap: nowrap; } }
+    /* En celular y tablet está siempre a la vista: dos renglones bajos, sin barra de desplazamiento.
+       Si cambia el alto, cambiar --alto-barra en styles.scss. */
+    @media (max-width: 1000px) {
+      .barra .interior { padding: 6px 0 0; gap: 0; }
+      .barra .logo { margin-left: 16px; .cursiva { font-size: 1.75rem; } .mayus { font-size: .52rem; } }
+      .carrito { margin-right: 16px; }
+      .categorias {
+        order: 3; flex-basis: 100%; justify-content: flex-start; overflow-x: auto; flex-wrap: nowrap;
+        padding: 0 16px; scrollbar-width: none; position: relative;
+        a { font-size: .95rem; }
+      }
+      .categorias::-webkit-scrollbar { display: none; }
+    }
 
     .pie { margin-top: auto; background: var(--verde-noche); color: #eef1e8; position: relative; overflow: hidden; padding-top: 30px; }
     /* En el celular la página del producto tiene una barra fija abajo: que no tape el pie. */
@@ -90,6 +102,12 @@ export class TiendaLayout implements OnInit {
 
   ngOnInit() {
     this.catalogo.cargar();
+  }
+
+  // En el celular el menú se desliza: que la categoría actual quede a la vista.
+  protected mostrar(a: HTMLElement) {
+    const menu = a.parentElement!;
+    menu.scrollTo({ left: a.offsetLeft - (menu.clientWidth - a.offsetWidth) / 2 });
   }
 
   // Para el menú de arriba: "Milanesas de soja rellenas" → "Milanesas de soja".

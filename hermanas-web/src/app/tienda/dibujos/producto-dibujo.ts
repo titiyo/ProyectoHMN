@@ -13,11 +13,12 @@ export class DibujosBase {
 }
 
 // Dibujo animado de un producto.
-//  - suave: cerrado y con vapor; se abre al pasar el mouse o tocarlo.
+//  - suave: se abre cuando aparece en pantalla y queda abierto, con el relleno a la vista
+//    (cerradas son todas iguales). En la página del producto, al tocarlo se cierra y se abre.
 //  - llamativa: se arma cuando aparece en pantalla (una vez) y queda abierto.
 @Component({
   selector: 'app-producto-dibujo',
-  template: `<div class="fm" [class.fm-visto]="visto()" [class.fm-mirando]="mirando()" [class.fm-centro]="alCentro()" [class.fm-abierto]="abierto()" (click)="abierto.set(!abierto())" [innerHTML]="html()"></div>`,
+  template: `<div class="fm" [class.fm-visto]="visto()" [class.fm-mirando]="mirando()" [class.fm-abierto]="visto() && !cerrado()" (click)="cerrado.set(!cerrado())" [innerHTML]="html()"></div>`,
   // None: los estilos tienen que llegar al SVG que entra por innerHTML. Por eso todo empieza con "fm-".
   encapsulation: ViewEncapsulation.None,
   styleUrl: './producto-dibujo.scss',
@@ -32,10 +33,9 @@ export class ProductoDibujo {
   protected html = computed(() =>
     this.sanitizer.bypassSecurityTrustHtml(dibujar(this.receta(), this.semilla(), this.llamativa())),
   );
-  protected visto = signal(false); // ya apareció una vez → dispara la llamativa
+  protected visto = signal(false); // ya apareció una vez → se abre (o dispara la llamativa)
   protected mirando = signal(false); // está en pantalla ahora → si no, el vapor se pausa
-  protected alCentro = signal(false); // en celulares (sin mouse) se abre al pasar por el medio
-  protected abierto = signal(false);
+  protected cerrado = signal(false); // lo cerró tocándolo
 
   constructor() {
     const el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -47,8 +47,7 @@ export class ProductoDibujo {
         observadores.push(o);
       };
       mirar((d) => { this.mirando.set(d); }, {});
-      mirar((d) => { if (d) this.visto.set(true); }, { threshold: 0.6 });
-      mirar((d) => { this.alCentro.set(d); }, { rootMargin: '-30% 0px -30% 0px', threshold: 0.6 });
+      mirar((d) => { if (d) this.visto.set(true); }, { threshold: 0.4 });
     });
     inject(DestroyRef).onDestroy(() => observadores.forEach((o) => o.disconnect()));
   }

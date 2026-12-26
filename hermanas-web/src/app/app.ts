@@ -18,7 +18,8 @@ import { AvisosService } from './services/avisos.service';
     </div>
   `,
   styles: `
-    .avisos { position: fixed; top: 1rem; right: 1rem; z-index: 1100; width: min(380px, calc(100% - 2rem)); }
+    /* --alto-barra: en la tienda van debajo de la barra, para no tapar el botón del carrito. */
+    .avisos { position: fixed; top: calc(var(--alto-barra, 0px) + 1rem); right: 1rem; z-index: var(--capa-avisos, 1100); width: min(380px, calc(100% - 2rem)); }
   `,
 })
 export class App {

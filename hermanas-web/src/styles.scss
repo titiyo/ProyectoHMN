@@ -80,6 +80,13 @@ h1, h2, h3, h4, h5 {
 }
 .btn-pill { border-radius: 999px; font-weight: 800; min-height: 44px; padding-inline: 1.3rem; }
 
+// Un link no centra su texto solo, un botón sí: que se vean iguales.
+a.btn-pill { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; }
+
+// Alto de la barra de la tienda (los avisos van debajo de ella, y detrás del carrito abierto).
+:root:has(app-tienda-layout) { --alto-barra: 74px; --capa-avisos: 1040; }
+@media (max-width: 1000px) { :root:has(app-tienda-layout) { --alto-barra: 98px; } }
+
 // Pastillas de opción (presentación, filtros).
 .chip {
   border: 1.5px solid #cfc6b5;

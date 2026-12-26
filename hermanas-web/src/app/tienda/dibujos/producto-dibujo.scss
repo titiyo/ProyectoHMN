@@ -21,8 +21,6 @@ app-producto-dibujo { display: block; }
   .fm-hilo { opacity: 1; }
 }
 .fm-abierto, .fm:has(.fm-llamativa) { @include abierto; }
-@media (hover: hover) { .tarjeta:hover .fm { @include abierto; } }
-@media (hover: none) { .fm-centro { @include abierto; } }
 
 // El vapor va en SVG aparte: así, al moverse, el navegador no redibuja toda la milanesa.
 .fm-vapor {

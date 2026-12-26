@@ -22,7 +22,7 @@
             <button type="button" [class.activa]="i === elegida()" [attr.aria-pressed]="i === elegida()" (click)="elegida.set(i)">
               <span class="nombre">{{ p.presentacion }}</span>
               <span class="num">{{ p.precio === null ? 'Consultar' : pesos(p.precio) }}</span>
-              @if (cadaUna(p); as u) { <span class="num chico">{{ u }}</span> }
+              @if (cadaUna(p, it); as u) { <span class="num chico">{{ u }}</span> }
             </button>
           }
         </div>
@@ -35,8 +35,9 @@
             <button type="button" (click)="sumar(1)" [disabled]="(cantidad() ?? 0) >= max" aria-label="Agregar uno">+</button>
           </div>
           <button type="button" class="btn btn-terra btn-pill agregar" [disabled]="!cantidadOk()" (click)="agregar()">
-            Agregar{{ it.estado === 'agotado' ? ' (a preguntar)' : '' }}
-            @if (subtotal() !== null) { <span class="num">· {{ pesos(subtotal()!) }}</span> }
+            <span>Agregar{{ it.estado === 'agotado' ? ' (a preguntar)' : '' }}</span>
+            <!-- Qué se agrega: en el celular las opciones pueden quedar fuera de la pantalla. -->
+            <span class="que num">{{ precio()?.presentacion }}@if (subtotal() !== null) { · {{ pesos(subtotal()!) }} }</span>
           </button>
         </div>
         @if (cantidad() !== null && cantidad()! > max) {

@@ -103,11 +103,18 @@ const TEXTO_ESTADO = { disponible: 'Disponible', agotado: 'A preguntar', encargu
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
       font-size: .72rem; font-weight: 800; letter-spacing: .14em;
     }
-    .etiqueta { position: absolute; top: 12px; left: 12px; }
+    .etiqueta { position: absolute; top: 12px; left: 12px; box-shadow: 0 1px 4px #0002; }
+    .etiqueta.disponible { background: var(--verde-oscuro); color: #fff; }
     .ingredientes {
       position: absolute; top: 10px; right: 10px; display: flex; flex-direction: column; gap: 4px; pointer-events: none;
       svg { width: 32px; height: 32px; border-radius: 50%; background: #fffdf8; border: 1px solid #d5dccb; }
       &.muchos { gap: 2px; svg { width: 23px; height: 23px; } } /* que entren 5 sin quedar debajo del botón */
+    }
+    @container tarjeta (max-width: 215px) {
+      .etiqueta { top: 8px; left: 8px; font-size: .6rem; padding: .2rem .45rem; }
+      .ingredientes { top: 8px; right: 8px; gap: 2px; svg { width: 23px; height: 23px; } }
+      .ingredientes.muchos svg { width: 18px; height: 18px; }
+      .mover { right: 11px; svg { display: none; } }
     }
     .miniaturas {
       display: flex; gap: 10px; margin-top: 12px;

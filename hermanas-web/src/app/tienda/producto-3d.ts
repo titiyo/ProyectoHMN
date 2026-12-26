@@ -20,8 +20,10 @@ const DURACION = 2200;
     canvas { opacity: 0; transition: opacity .25s; pointer-events: none; }
     canvas.andando { opacity: 1; }
     .aclaracion {
-      position: absolute; left: 10px; bottom: 7px; font-size: .66rem; font-weight: 600; color: #5d5a4c; pointer-events: none;
+      position: absolute; left: 8px; bottom: 8px; padding: 1px 8px; border-radius: 99px; background: #fffdf8d9;
+      font-size: .64rem; font-weight: 600; color: #4a463f; pointer-events: none;
     }
+    @container tarjeta (max-width: 215px) { .aclaracion { left: 6px; bottom: 6px; padding: 0 6px; font-size: .56rem; } }
   `,
   host: { '(mouseenter)': 'mover()', '(click)': 'mover()' },
 })
@@ -87,6 +89,7 @@ export class Producto3d {
     };
     let inicio = 0;
     const paso = (ahora: number) => {
+      if (this.destruido) return; // se fue de la página: la tira ya se liberó
       inicio ||= ahora;
       const t = Math.min((ahora - inicio) / DURACION, 1);
       // Va de abierto (0) a cerrado (1) y vuelve, frenando en las puntas.
@@ -96,7 +99,7 @@ export class Producto3d {
       const n = Math.floor(pos);
       cuadro(n, 1);
       if (n < CUADROS - 1) cuadro(n + 1, pos - n);
-      if (t < 1 && !this.destruido) {
+      if (t < 1) {
         c.classList.add('andando');
         requestAnimationFrame(paso);
       } else {

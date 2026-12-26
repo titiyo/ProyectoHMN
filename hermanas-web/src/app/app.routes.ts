@@ -30,8 +30,9 @@ export const routes: Routes = [
     loadComponent: () => import('./tienda/tienda-layout').then((m) => m.TiendaLayout),
     children: [
       { path: '', loadComponent: () => import('./tienda/tienda-inicio').then((m) => m.TiendaInicio), title: 'Hermanas Emprendedoras', pathMatch: 'full' },
-      { path: ':slug', loadComponent: () => import('./tienda/tienda-categoria').then((m) => m.TiendaCategoria), title: 'Hermanas Emprendedoras' },
-      // Página de un producto: /tartas-integrales/pollo. Sin title: lo pone ella con el nombre.
+      // Categoría y producto van sin title: lo pone cada página con el nombre.
+      { path: ':slug', loadComponent: () => import('./tienda/tienda-categoria').then((m) => m.TiendaCategoria) },
+      // Página de un producto: /tartas-integrales/pollo.
       { path: ':slug/:producto', loadComponent: () => import('./tienda/tienda-producto').then((m) => m.TiendaProducto) },
     ],
   },

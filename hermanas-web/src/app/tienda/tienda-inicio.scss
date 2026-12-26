@@ -1,19 +1,22 @@
 .interior { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
 
 // ---- Portada ----
-.portada {
-  position: relative; overflow: hidden; text-align: center;
-  padding: 72px 24px 56px;
+.portada { position: relative; overflow: hidden; padding: 44px 24px 48px; }
+.contenido {
+  position: relative; max-width: 1192px; margin: 0 auto;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 48px; align-items: center;
 }
-.contenido { position: relative; max-width: 720px; margin: 0 auto; }
-.marca {
-  margin: 0; line-height: 1; color: var(--tinta);
-  .cursiva { display: block; font-size: clamp(5rem, 16vw, 9rem); }
-  .mayus { display: block; font-size: clamp(0.85rem, 2.4vw, 1.15rem); letter-spacing: 0.42em; font-weight: 800; margin-top: -0.4rem; }
-}
-.bajada { margin: 22px 0 0; color: var(--verde-oscuro); font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; font-size: 0.85rem; }
-.texto { font-size: 1.15rem; line-height: 1.55; color: #4a463f; margin: 14px auto 26px; max-width: 34em; }
-.acciones { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; .btn { display: inline-flex; align-items: center; gap: 8px; } }
+h1 { margin: 14px 0 0; line-height: 1; font-size: clamp(3.2rem, 6.4vw, 5.4rem); color: var(--tinta); text-wrap: balance; }
+.bajada { margin: 0; color: var(--verde-oscuro); font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; font-size: 0.85rem; }
+.texto { font-size: 1.15rem; line-height: 1.55; color: #4a463f; margin: 18px 0 26px; max-width: 34em; }
+.acciones { display: flex; gap: 12px; flex-wrap: wrap; }
+
+.platos { position: relative; padding-bottom: 52px; }
+.plato { display: block; border-radius: 26px; overflow: hidden; box-shadow: var(--sombra-alta); }
+.grande { width: 100%; }
+.chico-1, .chico-2 { position: absolute; bottom: 0; width: 31%; height: auto; border: 5px solid var(--crema); border-radius: 22px; }
+.chico-1 { right: 31%; }
+.chico-2 { right: -8px; bottom: 26px; }
 
 // Hojas verdes de fondo, como las esquinas de las placas de Instagram.
 .hoja { position: absolute; fill: var(--verde-salvia); pointer-events: none; }
@@ -23,7 +26,7 @@
 .hoja-3 { width: 90px; top: 40px; right: 12%; transform: rotate(-20deg); opacity: 0.3; }
 
 // ---- Cómo funciona ----
-.pasos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-bottom: 12px; }
+.pasos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-bottom: 12px; }
 .paso {
   background: var(--papel); border-radius: 18px; padding: 18px 20px; display: flex; gap: 14px; align-items: center;
   strong { display: block; }
@@ -37,18 +40,33 @@
 // ---- Franjas por categoría ----
 .seccion { padding-top: 34px; }
 .titulo {
-  display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 10px;
-  h2 { margin: 0; font-size: clamp(2.6rem, 6vw, 3.4rem); line-height: 1; }
-  p { margin: 4px 0 0; color: var(--texto-suave); font-weight: 600; }
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 10px;
+  h2 { margin: 0; font-size: clamp(2.3rem, 6vw, 3.4rem); line-height: 1; }
+  p { margin: 6px 0 0; color: var(--texto-suave); font-weight: 600; }
+  .btn { flex: none; }
 }
-.fila {
-  display: grid; grid-auto-flow: column; grid-auto-columns: minmax(230px, 260px); gap: 20px;
-  overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 4px 18px; scrollbar-width: thin;
-  > * { scroll-snap-align: start; }
-}
+app-producto-card, .ver-mas { scroll-snap-align: start; }
 .ver-mas {
   border: 2px dashed #b9c8ac; border-radius: 18px; color: var(--verde-oscuro); text-decoration: none;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 260px; font-weight: 800;
   .cursiva { font-size: 2.6rem; }
   &:hover { background: var(--papel); color: var(--verde-oscuro); }
+}
+
+@media (max-width: 760px) {
+  .interior { padding: 0 16px; }
+  .portada { padding: 14px 16px 26px; }
+  .contenido { grid-template-columns: minmax(0, 1fr); gap: 18px; text-align: center; }
+  .platos { order: -1; padding-bottom: 26px; }
+  .texto { font-size: 1.05rem; line-height: 1.45; margin: 12px auto 18px; }
+  .acciones { justify-content: center; }
+  // Los tres pasos en una sola fila, sin la aclaración.
+  .pasos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .paso {
+    flex-direction: column; gap: 8px; padding: 12px 6px; text-align: center; font-size: 0.84rem; line-height: 1.25; justify-content: flex-start;
+    span:not(.numero) { display: none; }
+  }
+  .numero { width: 34px; height: 34px; }
+  .seccion { padding-top: 28px; }
+  .titulo .btn { padding-inline: 0.9rem; font-size: 0.9rem; }
 }

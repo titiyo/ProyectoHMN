@@ -75,7 +75,22 @@ export function enlaceProducto(c: CategoriaCatalogo, it: ItemCatalogo) {
   return ['/', c.slug, it.slug ?? String(it.id)];
 }
 
-// Precio en pesos para mostrar: "$ 9.800".
+// "$ 817 por unidad" (o "por porción") cuando trae varias: para comparar docena contra unidad.
+export function cadaUna(p: PrecioCatalogo, it: ItemCatalogo) {
+  if (p.precio === null || p.unidades <= 1) return null;
+  const suelta = it.precios.find((x) => x.unidades === 1)?.presentacion ?? 'unidad';
+  return `${pesos(Math.round(p.precio / p.unidades))} por ${suelta}`;
+}
+
+// "Por unidad, media docena o docena".
+export function seVendePor(c: CategoriaCatalogo) {
+  const nombres = c.variedades[0]?.precios.map((p) => p.presentacion) ?? [];
+  if (nombres.length === 0) return '';
+  const ultimo = nombres[nombres.length - 1];
+  return 'Por ' + (nombres.length > 1 ? `${nombres.slice(0, -1).join(', ')} o ${ultimo}` : ultimo);
+}
+
+// Precio en pesos para mostrar: "$ 9.800". El espacio es "duro" (\u00a0): nunca se corta ahí.
 export function pesos(n: number) {
-  return '$ ' + n.toLocaleString('es-AR');
+  return '$\u00a0' + n.toLocaleString('es-AR');
 }
