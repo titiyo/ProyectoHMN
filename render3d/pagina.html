@@ -1,4 +1,4 @@
-<!doctype html><meta charset="utf-8"><title>Render 3D</title><body style="margin:0;background:#e3ebdd"><canvas id="c" style="width:100%;display:block"></canvas><script src="recetas.js"></script><script>const Q=new URLSearchParams(location.search),QUE=Q.get("que");
+<!doctype html><meta charset="utf-8"><title>Render 3D</title><body style="margin:0;background:#e3ebdd"><canvas id="c" style="width:100%;display:block"></canvas><script src="recetas.js"></script><script src="mp4.js"></script><script>const Q=new URLSearchParams(location.search),QUE=Q.get("que");
 let gl,pr,W,H,tex=[],fb=[],f=0,vista;
 const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
 const prog=fs=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,'#version 300 es\nvoid main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}'));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p};
@@ -19,9 +19,28 @@ async function guardar(n){const b=await new Promise(r=>document.getElementById('
 
 const avisar=t=>fetch('/log',{method:'POST',body:QUE+' '+t+'\n'});
 // suavizado: promedia vecinos parecidos, para sacar el grano sin borrar bordes
-onload=async()=>{try{const n=+Q.get('n'),N=+(Q.get('cuadros')||16),t0=Date.now();await iniciar(480,360);
- const tira=document.createElement('canvas');tira.width=1920;tira.height=1440;const x=tira.getContext('2d');const sube=async(cv,nom,q)=>{const b=await new Promise(r=>cv.toBlob(r,'image/webp',q));await fetch('/guardar/'+nom,{method:'POST',body:b});await avisar(nom+' '+Math.round(b.size/1024)+'kB')};
- await avisar('compilo '+(Date.now()-t0));await iniciar(800,600);await muestras(+Q.get('q'),1.0,900000);await sube(document.getElementById('c'),QUE+'.webp',.86);
- if(N>1){for(let i=0;i<N;i++){await iniciar(480,360);await muestras(n,.12+.88*i/(N-1),900000);x.drawImage(document.getElementById('c'),(i%4)*480,Math.floor(i/4)*360)}await sube(tira,QUE+'-mov.webp',.8)}
+const ANCHO=640,ALTO=480,FPS=60;
+// Colores en el formato de video más común (BT.709, rango limitado): se ven igual en todos los celulares.
+function aI420(){const p=new Uint8Array(ANCHO*ALTO*4);gl.readPixels(0,0,ANCHO,ALTO,gl.RGBA,gl.UNSIGNED_BYTE,p);const T=ANCHO*ALTO,o=new Uint8Array(T*1.5),i=(x,y)=>((ALTO-1-y)*ANCHO+x)*4; // WebGL lee de abajo para arriba
+ for(let y=0;y<ALTO;y++)for(let x=0;x<ANCHO;x++){const k=i(x,y);o[y*ANCHO+x]=Math.round(16+(.2126*p[k]+.7152*p[k+1]+.0722*p[k+2])*219/255)}
+ for(let y=0;y<ALTO;y+=2)for(let x=0;x<ANCHO;x+=2){let R=0,G=0,B=0;for(const k of[i(x,y),i(x+1,y),i(x,y+1),i(x+1,y+1)]){R+=p[k]/4;G+=p[k+1]/4;B+=p[k+2]/4}const Y=.2126*R+.7152*G+.0722*B,j=(y/2)*(ANCHO/2)+x/2;o[T+j]=Math.round(128+(B-Y)/1.8556*224/255);o[T*1.25+j]=Math.round(128+(R-Y)/1.5748*224/255)}
+ return o}
+// Junta los cuadros en un video. Va de abierto a cerrado y vuelve por los mismos cuadros.
+async function video(poses,qp){const orden=[...poses,...poses.slice(0,-1).reverse()],cuadros=[];let conf,falla;
+ const enc=new VideoEncoder({output:(c,m)=>{const d=new Uint8Array(c.byteLength);c.copyTo(d);cuadros.push(d);if(m?.decoderConfig?.description)conf=m.decoderConfig},error:e=>falla=e});
+ const base={width:ANCHO,height:ALTO,framerate:FPS,bitrateMode:'quantizer',latencyMode:'quality',avc:{format:'avc'}};
+ let elegida;for(const codec of ['avc1.64001f','avc1.4d001f','avc1.42001f'])if((await VideoEncoder.isConfigSupported({...base,codec})).supported){elegida={...base,codec};break}
+ if(!elegida)throw Error('este Chrome no comprime H.264');enc.configure(elegida);
+ for(let i=0;i<orden.length;i++){const v=new VideoFrame(orden[i],{format:'I420',codedWidth:ANCHO,codedHeight:ALTO,timestamp:Math.round(i*1e6/FPS),colorSpace:{primaries:'bt709',transfer:'iec61966-2-1',matrix:'bt709',fullRange:false}});enc.encode(v,{keyFrame:i===0,avc:{quantizer:qp}});v.close();while(enc.encodeQueueSize>8)await new Promise(r=>setTimeout(r,5))}
+ await enc.flush();if(falla)throw falla;if(cuadros.length!==orden.length)throw Error('faltan cuadros '+cuadros.length);
+ await avisar(elegida.codec+' '+JSON.stringify(conf.colorSpace));
+ return armarMp4({w:ANCHO,h:ALTO,fps:FPS,avcC:new Uint8Array(conf.description.slice?conf.description.slice(0):conf.description),color:conf.colorSpace??{},cuadros})}
+onload=async()=>{try{const n=+Q.get('n'),N=+Q.get('cuadros'),t0=Date.now(),lienzo=document.getElementById('c');
+ const sube=async(b,nom)=>{await fetch('/guardar/'+nom,{method:'POST',body:b});await avisar(nom+' '+Math.round(b.size/1024)+'kB')};
+ await iniciar(800,600);await avisar('compilo '+(Date.now()-t0));
+ if(!Q.has('solomov')){await muestras(+Q.get('q'),1.0,900000);await sube(await new Promise(r=>lienzo.toBlob(r,'image/webp',.86)),QUE+'.webp')}
+ if(N>1){const poses=[];for(let i=0;i<N;i++){const cerrado=(1-Math.cos(Math.PI*i/(N-1)))/2; // arranca y frena suave
+   await iniciar(ANCHO,ALTO);await muestras(n,1-.88*cerrado,900000);poses.push(aI420())}
+  await sube(await video(poses,+Q.get('qp')),QUE+'-mov.mp4')}
  await avisar('FIN '+Math.round((Date.now()-t0)/1000)+'s')}catch(e){await avisar('ERROR '+e.message.slice(0,900))}};
 </script>

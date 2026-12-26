@@ -2,8 +2,10 @@
 //   node render3d/render.mjs soja-brocoli            una
 //   node render3d/render.mjs soja-brocoli otra …     varias (de a una)
 //   node render3d/render.mjs --rapido soja-brocoli   solo la imagen quieta, para ir probando
-// Deja en hermanas-web/public/3d/ <nombre>.webp y <nombre>-mov.webp (16 cuadros en 4 × 4).
-// Usa Chrome sin ventana y la placa de video; preparar cada escena tarda cerca de medio minuto.
+//   node render3d/render.mjs --solomov soja-brocoli  solo el movimiento
+// Deja en hermanas-web/public/3d/ <nombre>.webp y <nombre>-mov.mp4 (se cierra y se abre, 60 por segundo).
+// Usa Chrome sin ventana y la placa de video; preparar cada escena tarda cerca de medio minuto
+// y el movimiento, unos 3 minutos más. "qp" es la calidad del video: más bajo, mejor y más pesado.
 //
 // Para sumar un producto: 1) una línea en recetas.js, 2) correr esto,
 // 3) su nombre en MODELOS de hermanas-web/src/app/tienda/vistas.ts.
@@ -18,6 +20,7 @@ const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const SALIDA = path.join(AQUI, '../hermanas-web/public/3d');
 const CHROME = process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const rapido = process.argv.includes('--rapido');
+const solomov = process.argv.includes('--solomov');
 const nombres = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 if (nombres.length === 0) {
   console.log('Decime cuál: node render3d/render.mjs soja-brocoli');
@@ -37,7 +40,7 @@ const servidor = http.createServer((pedido, respuesta) => {
         const texto = cuerpo.toString().trim();
         console.log(texto);
         if (/ (FIN|ERROR)/.test(texto)) terminar?.();
-      } else if (/^[\w-]+\.webp$/.test(nombre)) fs.writeFileSync(path.join(SALIDA, nombre), cuerpo);
+      } else if (/^[\w-]+\.(webp|mp4)$/.test(nombre)) fs.writeFileSync(path.join(SALIDA, nombre), cuerpo);
       respuesta.end();
     });
     return;
@@ -51,10 +54,10 @@ await new Promise((listo) => servidor.listen(0, '127.0.0.1', listo));
 
 for (const n of nombres) {
   const perfil = fs.mkdtempSync(path.join(os.tmpdir(), 'render3d-'));
-  const calidad = rapido ? 'q=40&cuadros=1&n=0' : 'q=100&cuadros=16&n=50';
+  const calidad = rapido ? 'q=40&cuadros=1&n=0' : 'q=100&cuadros=73&n=28&qp=29';
   const chrome = spawn(CHROME, [
     '--headless=new', '--no-first-run', `--user-data-dir=${perfil}`, '--use-angle=d3d11', '--force_high_performance_gpu',
-    `http://127.0.0.1:${servidor.address().port}/pagina.html?que=${n}&${calidad}`,
+    `http://127.0.0.1:${servidor.address().port}/pagina.html?que=${n}&${calidad}${solomov ? '&solomov' : ''}`,
   ]);
   await new Promise((r) => { terminar = r; chrome.once('exit', r); chrome.once('error', (e) => { console.log(e.message); r(); }); });
   const cerrado = new Promise((r) => (chrome.exitCode !== null ? r() : chrome.once('exit', r)));

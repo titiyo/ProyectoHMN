@@ -101,7 +101,9 @@ con tienda pública y carrito que manda el pedido por WhatsApp.
   ese orden). Si sube una foto y la tenía apagada, se prende sola y va primera.
 - **3D** (`tienda/producto-3d.ts`, archivos en `public/3d/`): 9 productos, con "Imagen ilustrativa". Se generan con
   `node render3d/render.mjs <nombre>` (los pasos para sumar uno están arriba de ese archivo). Si se renombra la
-  variedad, pierde el 3D y vuelve al dibujo.
+  variedad, pierde el 3D y vuelve al dibujo. El movimiento es un video corto sin sonido (`-mov.mp4`, 60 cuadros por
+  segundo) que se baja recién cuando la tarjeta aparece en pantalla.
+- **Toda la tarjeta abre el producto**, menos los botones (el link del nombre se estira, en `producto-card.ts`).
 - Sin foto cargada, la tarjeta muestra un **dibujo animado** (`tienda/dibujos/`): `ingredientes.ts` (un dibujo por
   ingrediente), `formas.ts` (milanesa, roll, tarta, hamburguesa), `recetas.ts` (deduce los ingredientes del nombre).
   Una variedad nueva sale dibujada si su nombre tiene palabras conocidas; si no, "Foto próximamente".

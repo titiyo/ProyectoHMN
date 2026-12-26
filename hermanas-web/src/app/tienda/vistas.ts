@@ -3,7 +3,7 @@ import { recetaDe } from './dibujos/recetas';
 
 // Productos que tienen imagen 3D, y el nombre de sus archivos en public/3d/:
 //   <archivo>.webp      la imagen quieta
-//   <archivo>-mov.webp  los cuadros del movimiento, todos en una sola imagen (4 × 4)
+//   <archivo>-mov.mp4  el movimiento: un video corto, sin sonido
 // Se busca por el nombre: si se renombra la variedad, se queda sin 3D y vuelve al dibujo.
 const MODELOS: { categoria: RegExp; variedades: Record<string, string> }[] = [
   {
