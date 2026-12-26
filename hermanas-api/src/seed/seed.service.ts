@@ -23,7 +23,7 @@ const MENU = [
       'Brócoli', 'Verdura', 'Ricota y nuez', 'Cebolla caramelizada', 'Jamón y queso',
       'Roquefort', '4 quesos', 'Ciboulette', 'Chop suey (salteado de vegetales)',
       'Zapallitos', 'Caprese', 'Hongos', 'Humita', 'Calabaza', 'Calabaza y roquefort',
-      'Calabaza choclo y cebolla', 'Palta y tomate', 'Puerros salteados',
+      'Calabaza, choclo y cebolla', 'Palta y tomate', 'Puerros salteados',
     ],
   },
   {
@@ -32,7 +32,7 @@ const MENU = [
     nota: 'Elaboramos por encargue',
     presentaciones: UNIDAD_DOCENA,
     variedades: [
-      'Batata y queso', 'Choclo y huevo', 'Apio roque y nuez', 'Remolacha y huevo', 'Queso solo',
+      'Batata y queso', 'Choclo y huevo', 'Apio, roque y nuez', 'Remolacha y huevo', 'Queso solo',
     ],
   },
   {
@@ -44,7 +44,7 @@ const MENU = [
       { nombre: 'media docena', unidades: 6 },
       { nombre: 'docena', unidades: 12 },
     ],
-    variedades: ['Verdura', 'Calabaza choclo y cebolla', 'Vegetales salteados', 'Pollo'],
+    variedades: ['Verdura', 'Calabaza, choclo y cebolla', 'Vegetales salteados', 'Pollo'],
   },
   {
     nombre: 'Tartas integrales',
@@ -55,7 +55,7 @@ const MENU = [
       { nombre: 'porción', unidades: 1 },
       { nombre: 'entera', unidades: 4 },
     ],
-    variedades: ['Zapallitos', 'Verdura', 'Calabaza choclo y cebolla', 'Pollo'],
+    variedades: ['Zapallitos', 'Verdura', 'Calabaza, choclo y cebolla', 'Pollo'],
   },
   {
     nombre: 'Hamburguesas veganas',
@@ -65,9 +65,17 @@ const MENU = [
       { nombre: 'unidad', unidades: 1 },
       { nombre: 'caja x4', unidades: 4 },
     ],
-    variedades: ['Lenteja zanahoria y verdura', 'Garbanzo y brócoli', 'Arveja y calabaza'],
+    variedades: ['Lenteja, zanahoria y verdura', 'Garbanzo y brócoli', 'Arveja y calabaza'],
   },
 ];
+
+// El menú se cargó primero sin estas comas. En las bases que ya existen se corrige al arrancar,
+// y solo si el nombre sigue exactamente igual: si la vendedora lo cambió, no se toca.
+const NOMBRES_CORREGIDOS = {
+  'Calabaza choclo y cebolla': 'Calabaza, choclo y cebolla',
+  'Apio roque y nuez': 'Apio, roque y nuez',
+  'Lenteja zanahoria y verdura': 'Lenteja, zanahoria y verdura',
+};
 
 @Injectable()
 export class SeedService implements OnModuleInit {
@@ -81,7 +89,12 @@ export class SeedService implements OnModuleInit {
   // Todo en UNA transacción: si la API se cae a mitad de la carga, no queda medio menú
   // (que el próximo arranque no completaría, porque ya vería categorías).
   async onModuleInit() {
-    if ((await this.categoriasRepository.count()) > 0) return;
+    if ((await this.categoriasRepository.count()) > 0) {
+      for (const [viejo, nombre] of Object.entries(NOMBRES_CORREGIDOS)) {
+        await this.dataSource.getRepository(Variedad).update({ nombre: viejo }, { nombre });
+      }
+      return;
+    }
     await this.dataSource.transaction(async (manager) => {
       for (const dato of MENU) {
         const categoria = await manager.save(Categoria, {
