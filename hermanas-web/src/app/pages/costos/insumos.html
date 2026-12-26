@@ -1,0 +1,75 @@
+<!-- Los mismos campos sirven para agregar y para editar -->
+<ng-template #campos let-b let-i="i" let-de="de">
+  <span class="campo">
+    Compro
+    <input class="form-control form-control-sm corto" type="number" min="0" step="any" [ngModel]="b.cantidad" [ngModelOptions]="{ standalone: true }"
+           (ngModelChange)="cambiar(i, { cantidad: $event })" [attr.aria-label]="'Cantidad que compro de ' + de" />
+    <select class="form-select form-select-sm medio" [ngModel]="b.unidad" [ngModelOptions]="{ standalone: true }" (ngModelChange)="cambiar(i, { unidad: $event })"
+            [attr.aria-label]="'Unidad de ' + de">
+      @for (u of unidades; track u.id) { <option [value]="u.id">{{ u.nombre }}</option> }
+    </select>
+  </span>
+  <span class="campo">
+    a $
+    <input class="form-control form-control-sm medio" type="number" min="1" [ngModel]="b.precio" placeholder="precio" [ngModelOptions]="{ standalone: true }"
+           (ngModelChange)="cambiar(i, { precio: $event })" [attr.aria-label]="'Precio de ' + de" />
+  </span>
+  <span class="campo">
+    se tira
+    <input class="form-control form-control-sm corto" type="number" min="0" max="95" [ngModel]="b.desperdicio" [ngModelOptions]="{ standalone: true }"
+           (ngModelChange)="cambiar(i, { desperdicio: $event })" [attr.aria-label]="'Porcentaje que se tira de ' + de" />
+    %
+  </span>
+</ng-template>
+
+<section class="panel mb-3" style="height: auto">
+  <h2 class="h5">Agregar algo que comprás</h2>
+  <p class="ayuda">
+    Además de los ingredientes podés sumar la bandeja (en unidades) o tu tiempo (en horas).
+    “Se tira” es la parte que no se usa, como la cáscara de la calabaza. Si se usa todo, dejá 0.
+  </p>
+  <form class="fila" (ngSubmit)="agregar()">
+    <input class="form-control form-control-sm nombre" name="nombre" maxlength="60" placeholder="ej. Queso cremoso" aria-label="Nombre"
+           [ngModel]="nuevo().nombre" (ngModelChange)="cambiar(null, { nombre: $event })" />
+    <ng-container [ngTemplateOutlet]="campos" [ngTemplateOutletContext]="{ $implicit: nuevo(), i: null, de: 'lo nuevo' }" />
+    <button class="btn btn-sm btn-primary empuja" type="submit">Agregar</button>
+  </form>
+  @if (costos.faltanDelMenu(); as faltan) {
+    @if (faltan.length > 0) {
+      <button type="button" class="btn btn-sm btn-outline-primary mt-2" (click)="traerDelMenu()">
+        Traer {{ faltan.length }} {{ faltan.length === 1 ? 'ingrediente' : 'ingredientes' }} de los nombres del menú
+      </button>
+    }
+  }
+</section>
+
+<section class="panel" style="height: auto">
+  <h2 class="h5">A cuánto comprás</h2>
+  @for (i of costos.insumos(); track i.id) {
+    @let b = ver(i);
+    <div class="fila">
+      <input class="form-control form-control-sm nombre" maxlength="60" [ngModel]="b.nombre" (ngModelChange)="cambiar(i, { nombre: $event })"
+             [attr.aria-label]="'Nombre de ' + i.nombre" />
+      <ng-container [ngTemplateOutlet]="campos" [ngTemplateOutletContext]="{ $implicit: b, i: i, de: i.nombre }" />
+      <span class="dato num" style="flex: 0 0 10.5rem">
+        @if (ejemplo(b); as e) {
+          {{ e.texto }}: <strong>{{ e.pesos | currency:'ARS':'symbol-narrow':'1.0-0' }}</strong>
+        } @else {
+          <span class="falta">Falta el precio</span>
+        }
+        <br />{{ usos(i) }}
+      </span>
+      <button type="button" class="btn btn-sm btn-outline-danger empuja" (click)="borrar(i)" [attr.aria-label]="'Eliminar ' + i.nombre">×</button>
+    </div>
+  } @empty {
+    <p class="text-muted mb-0">Todavía no hay nada cargado.</p>
+  }
+  @if (cambiados() > 0) {
+    <div class="guardar d-flex align-items-center gap-3">
+      <button type="button" class="btn btn-primary" [disabled]="guardando()" (click)="guardar()">
+        Guardar {{ cambiados() === 1 ? 'el cambio' : cambiados() + ' cambios' }}
+      </button>
+      <button type="button" class="btn btn-suave" (click)="borradores.set({})">Descartar</button>
+    </div>
+  }
+</section>

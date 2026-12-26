@@ -64,9 +64,8 @@ export class VentasService {
   }
 }
 
-// Fecha de hoy como dd-mm-yyyy (en la hora de la compu, que es la de Argentina).
-export function hoy(): string {
-  const d = new Date();
+// Una fecha (hoy, si no se pasa otra) como dd-mm-yyyy (en la hora de la compu, que es la de Argentina).
+export function hoy(d = new Date()): string {
   const dos = (n: number) => String(n).padStart(2, '0');
   return `${dos(d.getDate())}-${dos(d.getMonth() + 1)}-${d.getFullYear()}`;
 }

@@ -1,0 +1,43 @@
+// Estilos compartidos por las tres solapas de Costos.
+:host { display: block; }
+.ayuda { color: var(--texto-suave); font-size: 0.9rem; max-width: 68ch; }
+.solapas { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0; .chip { min-height: 44px; font-size: 0.95rem; } }
+.corto { width: 5.6rem; }
+.medio { width: 7.2rem; }
+.fila {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 0;
+  border-top: 1px solid var(--borde);
+}
+.nombre { flex: 1 1 11rem; min-width: 0; font-weight: 700; }
+.campo { display: flex; align-items: center; gap: 6px; font-size: 0.9rem; }
+.dato { color: var(--texto-suave); font-size: 0.88rem; }
+.empuja { margin-left: auto; }
+.total { background: var(--salvia-claro); border-radius: 12px; padding: 10px 14px; margin-top: 10px; strong { font-size: 1.15rem; } }
+.falta { color: #7a3f0e; font-size: 0.88rem; font-weight: 700; }
+.pierde { color: #a32b1c; }
+.gana { color: var(--verde-oscuro); }
+.guardar { position: sticky; bottom: 0; z-index: 5; background: var(--papel); border-top: 1px solid var(--borde); padding: 10px 0; }
+
+.tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.tarjeta {
+  background: var(--papel); border: 1px solid var(--borde); border-radius: 1rem; padding: 12px 14px;
+  small { display: block; color: var(--texto-suave); font-weight: 700; }
+  b { display: block; font-size: 1.3rem; line-height: 1.25; overflow-wrap: anywhere; }
+}
+
+// Producto en Ganancias: en la compu, columnas; en el celular, dos renglones.
+.producto {
+  display: grid; grid-template-columns: minmax(10rem, 2fr) repeat(4, minmax(5.5rem, 1fr)); gap: 4px 12px; align-items: center;
+  width: 100%; padding: 10px 0; border: 0; border-top: 1px solid var(--borde); background: none; text-align: left; color: inherit;
+  small { display: none; color: var(--texto-suave); }
+}
+button.producto:hover { background: #0000000a; }
+.titulos { font-size: 0.8rem; font-weight: 800; color: var(--texto-suave); border: 0; padding-bottom: 4px; }
+@media (max-width: 767px) {
+  .titulos { display: none; }
+  .producto { grid-template-columns: 1fr 1fr; small { display: block; } .nombre { grid-column: 1 / -1; } }
+}
+
+// En qué se va la plata.
+.parte { display: grid; grid-template-columns: minmax(7rem, 1fr) 2fr 5rem; gap: 10px; align-items: center; padding: 3px 0; font-size: 0.9rem; }
+.barra { height: 10px; border-radius: 99px; background: var(--salvia-claro); overflow: hidden; i { display: block; height: 100%; background: var(--verde-oscuro); } }

@@ -23,6 +23,11 @@ export class AvisosService {
     this.agregar('danger', mensajeDeError(err));
   }
 
+  // Un problema que detecta la pantalla sola, sin ir a la API.
+  problema(texto: string) {
+    this.agregar('danger', texto);
+  }
+
   cerrar(id: number) {
     this.avisos.update((lista) => lista.filter((a) => a.id !== id));
   }

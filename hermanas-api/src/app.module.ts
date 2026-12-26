@@ -12,6 +12,7 @@ import { CatalogoModule } from './catalogo/catalogo.module';
 import { AuthModule } from './auth/auth.module';
 import { PresentacionesModule } from './presentaciones/presentaciones.module';
 import { PedidosWebModule } from './pedidos-web/pedidos-web.module';
+import { CostosModule } from './costos/costos.module';
 
 @Module({
   imports: [
@@ -43,6 +44,7 @@ import { PedidosWebModule } from './pedidos-web/pedidos-web.module';
     AuthModule,
     PresentacionesModule,
     PedidosWebModule,
+    CostosModule,
   ],
   controllers: [AppController],
   providers: [AppService],

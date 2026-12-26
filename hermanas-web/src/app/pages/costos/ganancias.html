@@ -1,0 +1,115 @@
+@let r = resumen();
+@if (r.listas === 0) {
+  <section class="panel mb-3" style="height: auto">
+    <h2 class="h5">Todavía no hay cuentas para mostrar</h2>
+    <p class="ayuda mb-0">Cargá los precios de compra (paso 1) y la receta de algún producto (paso 2). También tiene que tener precio de venta en Configuración.</p>
+  </section>
+} @else {
+  <div class="tarjetas num">
+    <div class="tarjeta"><small>De cada $ 100 te quedan</small><b [class.pierde]="r.promedio < 0">$ {{ r.promedio | number:'1.0-0' }}</b><span class="dato">en promedio</span></div>
+    <div class="tarjeta"><small>El que más deja</small><b>{{ r.mejor?.nombre }}</b><span class="dato">$ {{ r.mejor?.margen | number:'1.0-0' }} de cada $ 100</span></div>
+    <div class="tarjeta"><small>El que menos deja</small><b>{{ r.peor?.nombre }}</b><span class="dato">$ {{ r.peor?.margen | number:'1.0-0' }} de cada $ 100</span></div>
+    <div class="tarjeta"><small>Se venden perdiendo</small><b [class.pierde]="r.perdiendo > 0">{{ r.perdiendo }}</b><span class="dato">{{ r.bajas }} por debajo de lo que querés ganar</span></div>
+  </div>
+}
+@if (r.listas < r.total) {
+  <p class="falta">{{ r.total - r.listas }} de {{ r.total }} productos no entran en las cuentas: les falta la receta, un precio de compra o el precio de venta.</p>
+}
+
+<section class="panel mb-3" style="height: auto">
+  <div class="d-flex flex-wrap gap-3">
+    <label class="campo">
+      Quiero que de cada $ 100 me queden $
+      <input #m class="form-control form-control-sm corto" type="number" min="0" max="95" [value]="costos.margen()" (change)="guardarMargen(m)" />
+    </label>
+    <span class="campo flex-wrap">
+      <label for="sube">¿Y si sube</label>
+      <select id="sube" class="form-select form-select-sm" style="width: auto" [ngModel]="subeId()" (ngModelChange)="subeId.set($event)">
+        <option [ngValue]="null">(elegí algo)</option>
+        @for (i of costos.insumos(); track i.id) { <option [ngValue]="i.id">{{ i.nombre }}</option> }
+      </select>
+      <input class="form-control form-control-sm corto" type="number" [ngModel]="subePorc()" (ngModelChange)="subePorc.set($event)" aria-label="Porcentaje que sube" /> %?
+    </span>
+  </div>
+  @if (simulando()) {
+    <p class="falta mt-2 mb-0">
+      Estás viendo una prueba: los números de arriba y de la lista son con esa suba. No se guarda nada.
+      <button type="button" class="btn btn-sm btn-suave ms-1" (click)="subeId.set(null)">Volver a lo real</button>
+    </p>
+  }
+</section>
+
+@for (g of grupos(); track g.categoria.id) {
+  <section class="panel mb-3" style="height: auto">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+      <h2 class="h5 mb-0 me-2">{{ g.categoria.nombre }}</h2>
+      @for (p of g.categoria.presentaciones; track p.id) {
+        <button type="button" class="chip" [class.activo]="p.id === g.pres.id" (click)="elegir(g.categoria.id, p.id)">{{ p.nombre }}</button>
+      }
+    </div>
+    <div class="producto titulos"><span>Producto</span><span>Te cuesta</span><span>Lo vendés a</span><span>Te queda</span><span>Precio sugerido</span></div>
+    @for (f of g.filas; track f.id) {
+      <button type="button" class="producto num" [attr.aria-expanded]="abierta() === f.id" (click)="abierta.set(abierta() === f.id ? null : f.id)">
+        <span class="nombre">{{ f.nombre }}</span>
+        @if (f.costo.completo) {
+          <span><small>Te cuesta</small>{{ f.cuesta | currency:'ARS':'symbol-narrow':'1.0-0' }}</span>
+        } @else {
+          <span class="falta">{{ f.costo.renglones.length === 0 ? 'Sin receta' : f.costo.faltaRelleno.length > 0 ? 'Falta el relleno' : 'Falta un precio' }}</span>
+        }
+        <span><small>Lo vendés a</small>{{ f.precio === null ? 'sin precio' : (f.precio | currency:'ARS':'symbol-narrow':'1.0-0') }}</span>
+        <span [class.pierde]="f.gana !== null && f.gana < 0" [class.gana]="f.gana !== null && f.gana >= 0">
+          <small>Te queda</small>
+          @if (f.gana !== null) {
+            <strong>{{ f.gana | currency:'ARS':'symbol-narrow':'1.0-0' }}</strong> ({{ f.margen | number:'1.0-0' }}%)
+          } @else { — }
+        </span>
+        <span><small>Precio sugerido</small>{{ f.sugerido === null ? '—' : (f.sugerido | currency:'ARS':'symbol-narrow':'1.0-0') }}</span>
+      </button>
+      @if (abierta() === f.id && f.costo.renglones.length > 0) {
+        <div class="pb-3 ps-md-3 num">
+          <p class="dato mb-1">
+            En qué se va la plata
+            @if (f.costo.max > f.costo.min) {
+              · cuesta entre {{ f.costo.min * f.unidades | currency:'ARS':'symbol-narrow':'1.0-0' }} y {{ f.costo.max * f.unidades | currency:'ARS':'symbol-narrow':'1.0-0' }}
+            }
+          </p>
+          @for (p of f.costo.renglones; track p.insumo.id) {
+            <div class="parte">
+              <span>{{ p.insumo.nombre }}<br /><span class="dato">{{ cantidad(p.insumo.medida, p.renglon.desde * f.unidades, p.renglon.hasta === null ? null : p.renglon.hasta * f.unidades) }}</span></span>
+              <span class="barra" aria-hidden="true"><i [style.width.%]="f.costo.medio ? (p.medio / f.costo.medio) * 100 : 0"></i></span>
+              @if (p.insumo.precio === null) { <span class="falta">sin precio</span> }
+              @else { <span class="text-end">{{ p.medio * f.unidades | currency:'ARS':'symbol-narrow':'1.0-0' }}</span> }
+            </div>
+          }
+        </div>
+      }
+    }
+  </section>
+}
+
+<section class="panel" style="height: auto">
+  @let v = periodo();
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+    <h2 class="h5 mb-0 me-2">Lo que dejaron las ventas</h2>
+    @for (d of [7, 30, 90]; track d) {
+      <button type="button" class="chip" [class.activo]="dias() === d" (click)="verDias(d)">{{ d }} días</button>
+    }
+  </div>
+  @if (v.vendido > 0) {
+    <div class="tarjetas num mb-2">
+      <div class="tarjeta"><small>Vendiste</small><b>{{ v.vendido | currency:'ARS':'symbol-narrow':'1.0-0' }}</b></div>
+      <div class="tarjeta"><small>Te costó hacerlo</small><b>{{ v.costo | currency:'ARS':'symbol-narrow':'1.0-0' }}</b></div>
+      <div class="tarjeta"><small>Te quedó</small><b [class.pierde]="v.queda < 0">{{ v.queda | currency:'ARS':'symbol-narrow':'1.0-0' }}</b></div>
+    </div>
+    <h3 class="h6 mt-3">Los que más plata dejaron</h3>
+    @for (p of v.mejores; track p.nombre) {
+      <div class="fila num"><span class="nombre">{{ p.nombre }}</span><strong [class.pierde]="p.queda < 0">{{ p.queda | currency:'ARS':'symbol-narrow':'1.0-0' }}</strong></div>
+    }
+    <p class="dato mt-2 mb-0">Es aproximado: usa los precios de compra de hoy, aunque la venta sea de antes.</p>
+  } @else {
+    <p class="text-muted mb-0">No hay ventas de productos con receta completa en estos días.</p>
+  }
+  @if (v.afuera > 0) {
+    <p class="falta mt-2 mb-0">Quedaron afuera {{ v.afuera | currency:'ARS':'symbol-narrow':'1.0-0' }} de ventas de productos a los que les falta la receta o algún precio.</p>
+  }
+</section>

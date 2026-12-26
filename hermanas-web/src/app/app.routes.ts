@@ -17,6 +17,7 @@ export const routes: Routes = [
       { path: 'encargues', loadComponent: () => import('./pages/encargues/encargues').then((m) => m.Encargues), title: 'Encargues' },
       { path: 'pedidos-web', loadComponent: () => import('./pages/pedidos-web/pedidos-web').then((m) => m.PedidosWebPage), title: 'Pedidos web' },
       { path: 'por-hacer', loadComponent: () => import('./pages/por-hacer/por-hacer').then((m) => m.PorHacerPage), title: 'Por hacer' },
+      { path: 'costos', loadComponent: () => import('./pages/costos/costos').then((m) => m.Costos), title: 'Costos' },
       { path: 'configuracion', loadComponent: () => import('./pages/configuracion/configuracion').then((m) => m.Configuracion), title: 'Configuración' },
     ],
   },

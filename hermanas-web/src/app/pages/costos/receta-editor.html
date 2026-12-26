@@ -1,0 +1,68 @@
+<ng-template #cantidades let-f="f" let-i="i">
+  <span class="campo">
+    <input class="form-control form-control-sm corto" type="number" min="0" step="any" placeholder="cuánto" [ngModel]="mostrar(f.desde)"
+           (ngModelChange)="escribir(f.insumoId, 'desde', $event)" [attr.aria-label]="'Cantidad de ' + i?.nombre" />
+    a
+    <input class="form-control form-control-sm corto" type="number" min="0" step="any" placeholder="opcional" [ngModel]="mostrar(f.hasta)"
+           (ngModelChange)="escribir(f.insumoId, 'hasta', $event)" [attr.aria-label]="'Cantidad máxima de ' + i?.nombre + ', opcional'" />
+    {{ i ? corta(i.medida) : '' }}
+  </span>
+</ng-template>
+
+@for (t of deTodas(); track t.base.insumoId) {
+  <div class="fila">
+    <span class="nombre">{{ t.insumo?.nombre }}</span>
+    @if (!t.fila) {
+      <span class="dato num">{{ cuanto(t.insumo, t.base) }} · igual que todas</span>
+      <span class="num">{{ pesos(t.base.insumoId) | currency:'ARS':'symbol-narrow':'1.0-0' }}</span>
+      <span class="empuja text-nowrap">
+        <button type="button" class="btn btn-sm btn-outline-primary" (click)="cambiar(t.base)" [attr.aria-label]="'Cambiar cantidad de ' + t.insumo?.nombre">Cambiar</button>
+        <button type="button" class="btn btn-sm btn-suave ms-1" (click)="noLleva(t.base.insumoId)" [attr.aria-label]="'No lleva ' + t.insumo?.nombre">No lleva</button>
+      </span>
+    } @else {
+      @if (t.fila.desde === 0 && !t.fila.hasta) {
+        <span class="falta">Esta no lleva</span>
+      } @else {
+        <ng-container [ngTemplateOutlet]="cantidades" [ngTemplateOutletContext]="{ f: t.fila, i: t.insumo }" />
+        <span class="num">{{ pesos(t.base.insumoId) | currency:'ARS':'symbol-narrow':'1.0-0' }}</span>
+      }
+      <button type="button" class="btn btn-sm btn-suave empuja" (click)="quitar(t.base.insumoId)">Volver a igual que todas</button>
+    }
+  </div>
+}
+@for (p of propias(); track p.fila.insumoId) {
+  <div class="fila">
+    <span class="nombre">{{ p.insumo?.nombre }}</span>
+    <ng-container [ngTemplateOutlet]="cantidades" [ngTemplateOutletContext]="{ f: p.fila, i: p.insumo }" />
+    <span class="num">{{ pesos(p.fila.insumoId) | currency:'ARS':'symbol-narrow':'1.0-0' }}</span>
+    <button type="button" class="btn btn-sm btn-outline-danger empuja" (click)="quitar(p.fila.insumoId)" [attr.aria-label]="'Quitar ' + p.insumo?.nombre">×</button>
+  </div>
+}
+
+<form class="fila" (ngSubmit)="sumar(texto())">
+  <input class="form-control form-control-sm nombre" name="sumar" maxlength="60" placeholder="Sumar ingrediente…" aria-label="Sumar ingrediente"
+         [attr.list]="lista" autocomplete="off" [ngModel]="texto()" (ngModelChange)="texto.set($event)" />
+  <datalist [id]="lista">
+    @for (i of paraSumar(); track i.id) { <option [value]="i.nombre"></option> }
+  </datalist>
+  <button class="btn btn-sm btn-outline-primary" type="submit">Sumar</button>
+  @for (n of ideas(); track n) {
+    <button type="button" class="chip" (click)="sumar(n)">+ {{ n }}</button>
+  }
+</form>
+
+@if (costo().renglones.length > 0) {
+  <div class="total num">
+    {{ para() }} cuesta <strong>{{ costo().medio * factor() | currency:'ARS':'symbol-narrow':'1.0-0' }}</strong>
+    @if (costo().max > costo().min) {
+      <span class="dato"> (entre {{ costo().min * factor() | currency:'ARS':'symbol-narrow':'1.0-0' }} y {{ costo().max * factor() | currency:'ARS':'symbol-narrow':'1.0-0' }})</span>
+    }
+    @if (faltan()) { <div class="falta">Sin contar: {{ faltan() }}. Falta su precio de compra.</div> }
+  </div>
+}
+@if (cambio()) {
+  <div class="mt-2 d-flex gap-2">
+    <button type="button" class="btn btn-primary" [disabled]="guardando()" (click)="enviar()">Guardar receta</button>
+    <button type="button" class="btn btn-suave" (click)="descartar()">Descartar</button>
+  </div>
+}

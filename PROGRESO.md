@@ -53,7 +53,8 @@ con tienda pública y carrito que manda el pedido por WhatsApp.
 | — | Revisión de seguridad 24/12: límite de intentos en el login, IP real del cliente, sesiones que se cierran al cambiar la contraseña, cabeceras de seguridad, certificado de Neon verificado, dependencias al día, errores claros en vez de 500 y primeras pruebas automáticas | (este commit) |
 | — | Dibujos animados de los productos (en vez de "Foto próximamente") con columna de ingredientes; WhatsApp del local | (junto con la página de producto) |
 | — | Imágenes 3D con movimiento en 9 productos y carrusel por producto (foto real / 3D / dibujo) que ella ordena desde Configuración | (junto con la página de producto) |
-| — | Página de cada producto: imágenes, cantidad a elección, ingredientes, preparación y conservación; textos editables en Configuración | (este commit) |
+| — | Página de cada producto: imágenes, cantidad a elección, ingredientes, preparación y conservación; textos editables en Configuración | 4457b8a |
+| 10 | Costos y ganancias en el panel: precios de compra, recetas por categoría y variedad, precio sugerido, simulador de subas y ganancia de las ventas | (este commit) |
 
 ## Modelo de datos (resumen)
 
@@ -108,7 +109,20 @@ con tienda pública y carrito que manda el pedido por WhatsApp.
   Portada: el primero de cada franja se arma solo (llamativa); el resto se abre al pasar el mouse o al centro en el celular.
 - Agotadas se pueden pedir como "a preguntar". Link "Acceso" al panel en el pie.
 
+## Costos (panel/costos)
+
+- Tablas `insumo` (compra + precio + % que se tira) y `renglon_receta` (de una categoría = "todas llevan", o de una variedad).
+  Cantidades siempre por unidad de stock y en la medida chica (g, ml, u, min); el panel deja escribirlas por docena o tarta entera.
+- Un renglón de la variedad reemplaza al de la categoría; cantidad 0 = "esta no lleva".
+- La API solo guarda (`/costos`, pide sesión). Las cuentas están en `pages/costos/calculo.ts`;
+  se prueban desde `hermanas-web` con `node --test src/app/pages/costos/calculo.spec.ts`.
+- Ganancia = de cada $ 100 que se cobran, cuántos quedan. Precio sugerido = costo / (1 − ganancia), redondeado para arriba a $ 100.
+- Un producto sin precio de compra, o sin nada propio cuando su nombre dice que lleva algo, no entra en las estadísticas.
+- La ganancia de las ventas usa los costos de HOY (no se guarda el costo de cada venta).
+
 ## Pendiente / próximos pasos
+
+- [ ] Cargar con ella los precios de compra y las recetas reales en Costos.
 
 - [ ] Ver la tienda y el panel publicados después del deploy de adf5c46.
 - [x] Neon con el menú nuevo y precios en las 34 variedades (visto el 24/12 en `/catalogo`).
