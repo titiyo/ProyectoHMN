@@ -42,6 +42,7 @@ import { ProductoImagenes } from './producto-imagenes';
   styles: `
     :host { display: block; height: 100%; container: tarjeta / inline-size; }
     .tarjeta {
+      isolation: isolate; /* las capas (z-index) de adentro no salen: si no, tapan las flechas del carrusel */
       position: relative; background: var(--papel); border-radius: 18px; overflow: hidden; height: 100%;
       display: flex; flex-direction: column; box-shadow: var(--sombra);
       transition: transform .18s ease, box-shadow .18s ease;

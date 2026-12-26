@@ -24,16 +24,19 @@ import { afterNextRender, Component, DestroyRef, ElementRef, inject, input, sign
       overflow-x: auto; scroll-snap-type: x mandatory; padding: 6px 0 22px; scrollbar-width: none;
     }
     .fila::-webkit-scrollbar { display: none; }
-    /* En la compu entran 4 justas: ninguna queda cortada. */
+    /* En la compu entran 4 justas (3 en pantallas medianas): ninguna queda cortada. */
+    @media (min-width: 761px) { .fila { grid-auto-columns: calc((100% - 40px) / 3); } }
     @media (min-width: 1000px) { .fila { grid-auto-columns: calc((100% - 60px) / 4); } }
+    /* A la altura del precio y casi afuera: entra 16px en la tarjeta, justo su margen, y no tapa nada. */
     .flecha {
-      position: absolute; top: 92px; width: 46px; height: 46px; border-radius: 50%; border: 0;
+      position: absolute; bottom: 84px; width: 40px; height: 40px; border-radius: 50%; border: 0;
       display: none; align-items: center; justify-content: center;
       background: #fff; color: var(--verde-oscuro); box-shadow: var(--sombra-alta);
     }
     .flecha:hover { background: var(--verde-oscuro); color: #fff; }
-    .antes { left: -14px; }
-    .mas { right: -14px; }
+    .antes { left: -24px; }
+    .mas { right: -24px; }
+    @media (max-width: 760px) { .antes { left: -16px; } .mas { right: -16px; } } /* el margen de la página es menor */
     @media (hover: hover) { .flecha { display: flex; } }
   `,
 })
